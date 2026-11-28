@@ -1,0 +1,1991 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f4c81" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>STG 4th Ed. Clinical CDS App (Merged v63 + v65)</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      background: #ffffff;
+      color: #111827;
+      overflow-x: hidden;
+    }
+    .app {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      margin: 0;
+      background: #ffffff;
+      padding: 14px;
+    }
+    .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+    h1 { font-size: 1.18rem; margin: 0 0 4px; color: #0f4c81; }
+    .sub { font-size: 0.83rem; color: #4b5563; margin-bottom: 12px; }
+    .pill-usage { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .nav-tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn { padding: 7px 11px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: #0f4c81; color: #fff; border-color: #0f4c81; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .card { border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px; margin-bottom: 12px; background: #fafafa; }
+    .direct-dx-card { border: 1.5px solid #0f766e; background: #f0fdfa; }
+    .card h3 { margin: 12px 0 6px; font-size: 0.95rem; color: #1f2937; }
+    .card h3:first-child { margin-top: 0; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin: 6px 0 3px; }
+    input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; background: #fff; }
+    textarea { min-height: 65px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 9px; font-size: 0.96rem; font-weight: 700; cursor: pointer; background: #0f4c81; color: #fff; margin-top: 8px; touch-action: manipulation; }
+    .btn-direct { background: #0f766e; color: #fff; }
+    .btn-secondary { background: #e5e7eb; color: #111827; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .chip { padding: 8px 12px; border-radius: 20px; border: 1px solid #94a3b8; background: #fff; font-size: 0.85rem; cursor: pointer; touch-action: manipulation; }
+    .chip.active { background: #0f4c81; color: #fff; border-color: #0f4c81; }
+    .step { display: none; }
+    .step.active { display: block; }
+    .badge { display: inline-block; background: #e0f2fe; color: #0369a1; font-size: 0.75rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; margin-bottom: 8px; }
+    .badge-direct { background: #ccfbf1; color: #0f766e; }
+    .plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .plan-box { border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; background: #fff; }
+    ul { margin: 6px 0 12px; padding-left: 18px; }
+    li { margin-bottom: 6px; font-size: 0.9rem; line-height: 1.4; }
+    .note-warn { font-size: 0.78rem; color: #6b7280; margin-top: 10px; }
+    .cc-tag { font-size: 0.82rem; color: #0369a1; background: #f0f9ff; border: 1px solid #bae6fd; padding: 6px 10px; border-radius: 8px; margin-bottom: 8px; }
+    .alert-box { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 9px; padding: 10px; margin-bottom: 10px; font-size: 0.86rem; }
+    .teach-box { background: #f0f9ff; border: 1px solid #bae6fd; color: #0c4a6e; border-radius: 9px; padding: 10px; margin-bottom: 10px; font-size: 0.88rem; }
+    .final-dx-box { background: #eff6ff; border: 1px solid #93c5fd; color: #1e3a8a; border-radius: 9px; padding: 10px; margin-top: 10px; font-size: 0.9rem; }
+    .lock-banner { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 9px; padding: 10px; margin-bottom: 10px; font-size: 0.85rem; }
+    .export-box { background: #111827; color: #f9fafb; border-radius: 8px; padding: 10px; font-size: 0.78rem; white-space: pre-wrap; word-break: break-word; margin-top: 8px; }
+    .copy-status { font-size: 0.84rem; color: #065f46; font-weight: 700; margin-top: 6px; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .nav-tabs, .top-bar .pill-usage, #step4 .btn, .copy-status { display: none !important; }
+      .app { box-shadow: none; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top-bar">
+      <div>
+        <h1>STG 4th Ed. Clinical CDS App (Merged v63 + v65)</h1>
+        <div class="sub">Ethiopian STG 4th Edition • Ch. 8 (Infectious), Ch. 16 (Pediatrics 734–918), Ch. 17 (STI 919–951) & Ch. 18 (Skin 952–987)</div>
+      </div>
+      <div id="usagePill" class="pill-usage">Cases Completed: 0</div>
+    </div>
+
+    <div class="nav-tabs">
+      <button type="button" class="tab-btn active" onclick="switchView('clinicalView', this)">Clinical Workflow</button>
+      <button type="button" class="tab-btn" onclick="switchView('subView', this)">Usage & Billing</button>
+      <button type="button" class="tab-btn" onclick="switchView('adminView', this)">Owner Update</button>
+    </div>
+
+    <div id="clinicalView" class="view active">
+      <div id="step1" class="step active">
+        <span class="badge">Page 1 • Full Case Input OR 2-Page Direct Diagnosis</span>
+
+        <div class="card">
+          <h3>1. Patient Demographics & Ward (Optional)</h3>
+          <div class="row">
+            <div><label for="age">Age (Optional)</label><input id="age" type="text" placeholder="e.g. 26 or 4 months" /></div>
+            <div><label for="weight">Weight kg (Optional)</label><input id="weight" type="number" step="0.1" placeholder="e.g. 55 or 12" /></div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="sex">Sex (Optional)</label>
+              <select id="sex">
+                <option value="">Not specified</option>
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+              </select>
+            </div>
+            <div>
+              <label for="ward">Ward / Section (Optional)</label>
+              <select id="ward">
+                <option value="">Auto / All Wards</option>
+                <option value="medical">Medical & Infectious (Ch. 8) / GI / Heme / Cardio / Endocrine</option>
+                <option value="pediatrics">Ch. 16: Pediatrics & Neonatal (Pages 734–918)</option>
+                <option value="sti">Ch. 17: Sexually Transmitted Infections / STI (Pages 919–951)</option>
+                <option value="dermatology">Ch. 18: Skin Diseases / Dermatology (Pages 952–987)</option>
+                <option value="surgical">Surgical & Trauma</option>
+                <option value="gynecology">Gynecology & Obstetrics</option>
+                <option value="psychiatry">Psychiatry</option>
+                <option value="oral_dental">11. Oral & Dental</option>
+                <option value="palliative">20. Palliative Care</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>2. Vital Signs (Optional if using Direct Diagnosis)</h3>
+          <div class="row">
+            <div><label for="bp">BP (mmHg)</label><input id="bp" type="text" placeholder="e.g. 110/70" /></div>
+            <div><label for="pr">PR</label><input id="pr" type="text" placeholder="88" /></div>
+          </div>
+          <div class="row">
+            <div><label for="rr">RR</label><input id="rr" type="text" placeholder="16" /></div>
+            <div><label for="temp">Temp (°C)</label><input id="temp" type="text" placeholder="36.8" /></div>
+          </div>
+          <div><label for="spo2">SpO2 (%)</label><input id="spo2" type="text" placeholder="96" /></div>
+        </div>
+
+        <div class="card">
+          <h3>3. Chief Complaint & Duration (For 4-Page Guided Flow)</h3>
+          <label for="cc">ዋና የህመም ቅሬታ (Chief Complaint)</label>
+          <textarea id="cc" placeholder="ለምሳሌ፡ Pediatric Pneumonia, SAM, Neonatal Sepsis, Urethral Discharge, Genital Ulcer, Syphilis, Acne, Scabies, Tinea, Eczema, Psoriasis, Vitiligo, SJS/TEN, Malaria, Typhoid, Typhus, Relapsing Fever, Meningitis, Diarrhea, Sepsis, UTI, TB, Leprosy, Leishmaniasis, Schistosomiasis, Rabies, Tetanus"></textarea>
+          <label for="ccDuration">የህመሙ ቆይታ (Duration)</label>
+          <input id="ccDuration" type="text" placeholder="ለምሳሌ፡ 2 days, 1 week" />
+          <button type="button" class="btn" id="step1NextBtn" onclick="goStep2(); return false;">Chief Complaint / Vitals Enter →</button>
+        </div>
+
+        <div class="card direct-dx-card">
+          <h3>4. Direct Diagnosis (2-Page Shortcut — Skip Full Chief Complaint & Vitals)</h3>
+          <p style="font-size:0.8rem;color:#115e59;margin:0 0 6px;">በ Chapter 8 (Infectious)፣ Chapter 16 (Pediatrics)፣ Chapter 17 (STI)፣ Chapter 18 (Skin Diseases) እና በሁሉም ዋርዶች ውስጥ ያለ ማንኛውንም Diagnosis እዚህ ሲያስገቡ፣ በቀጥታ ወደ <strong>Page 2 (Treatment & Non-Pharmacological Care)</strong> ይሄዳል።</p>
+          <label for="directDiagnosis">የራስዎ Diagnosis (Enter Diagnosis Directly)</label>
+          <input id="directDiagnosis" type="text" placeholder="ለምሳሌ፡ Pediatric Sepsis, SAM, Neonatal Jaundice, Urethral Discharge, GUS, Syphilis, Genital Warts, Acne, Impetigo, Tinea, Scabies, Herpes Zoster, SJS, Eczema, Psoriasis, Vitiligo, Malaria, Typhoid, TB" />
+          <label for="directDuration">ቆይታ / Notes (Optional)</label>
+          <input id="directDuration" type="text" placeholder="ለምሳሌ፡ 3 days, child 14 kg, acute, adult..." />
+          <button type="button" class="btn btn-direct" id="directDxEnterBtn" onclick="goDirectPage2(); return false;">Direct Diagnosis Enter → (Page 2)</button>
+        </div>
+      </div>
+
+      <div id="step2" class="step">
+        <span class="badge">Step 2 of 4 • Characterizing & Associated Signs/Symptoms</span>
+        <div class="card">
+          <div id="ccContextBanner" class="cc-tag"></div>
+          <h3>የተመረጡ Signs & Symptoms ቀጥታ ወደ Diagnosis ይመራሉ — ምልክቶችን ምረጥ (Click)</h3>
+          <div id="symptomChips" class="chips"></div>
+        </div>
+        <button type="button" class="btn" onclick="goStep3(); return false;">Enter →</button>
+        <button type="button" class="btn btn-secondary" onclick="showStep('step1'); return false;">← Back</button>
+      </div>
+
+      <div id="step3" class="step">
+        <span class="badge">Step 3 of 4 • Related Investigations (Multi-Select Enabled)</span>
+        <div class="card">
+          <div id="invContextBanner" class="cc-tag"></div>
+          <h3>ከዚህ Chief Complaint እና Signs/Symptoms ጋር የተያያዙ ምርመራዎች</h3>
+          <p style="font-size:0.8rem;color:#4b5563;margin:0;">በእያንዳንዱ ምርመራ ውስጥ ሁለትና ከዚያ በላይ ውጤቶችን (chips) በአንድ ጊዜ መምረጥ ይችላሉ፤ ውጤት ያስገቡ ወይም በ <code>None</code> ይተዉ። ተጨማሪ ነጠላ ምርመራ ቢያስፈልግዎ ከታች ይጨምሩ።</p>
+        </div>
+        <div id="investigationList"></div>
+        <div class="card">
+          <h3>ተጨማሪ ነጠላ ምርመራ ጨምር (Optional)</h3>
+          <select id="extraInvSelect">
+            <option value="">-- Select additional single investigation --</option>
+          </select>
+          <button type="button" class="btn btn-secondary" onclick="addExtraInvestigation(); return false;">+ Add Investigation</button>
+        </div>
+        <button type="button" class="btn" onclick="goStep4(); return false;">Enter →</button>
+        <button type="button" class="btn btn-secondary" onclick="showStep('step2'); return false;">← Back</button>
+      </div>
+
+      <div id="step4" class="step">
+        <span id="step4Badge" class="badge">Step 4 of 4 • STG 4th Ed. Teaching & Clinical Summary</span>
+        <div class="card" id="finalSummary"></div>
+        <button type="button" class="btn" onclick="copySummaryText(); return false;">Copy Clinical Summary</button>
+        <button type="button" class="btn btn-secondary" onclick="window.print(); return false;">Print / Save PDF</button>
+        <p id="copyStatusMsg" class="copy-status"></p>
+        <button type="button" class="btn btn-secondary" onclick="showStep('step1'); return false;">← Back to Page 1</button>
+        <button type="button" class="btn" onclick="resetApp(); return false;">New Patient Case</button>
+      </div>
+    </div>
+
+    <div id="subView" class="view">
+      <div class="card">
+        <h3>Usage-Based & Subscription Plans (ETB • Chapa / Telebirr)</h3>
+        <p id="usageDetailText" style="font-size:0.86rem;color:#374151;"></p>
+        <div class="plan-grid">
+          <div class="plan-box"><strong>Case Pack (25 Cases)</strong><br/>Usage Metered • 100 ETB<button type="button" class="btn" onclick="selectPlan('Case Pack (25 Cases — 100 ETB)')">Select</button></div>
+          <div class="plan-box"><strong>Weekly Pass</strong><br/>7 Days • 150 ETB<button type="button" class="btn" onclick="selectPlan('Weekly Pass (7 Days — 150 ETB)')">Select</button></div>
+          <div class="plan-box"><strong>Monthly Plan</strong><br/>30 Days • 450 ETB<button type="button" class="btn" onclick="selectPlan('Monthly Plan (30 Days — 450 ETB)')">Select</button></div>
+          <div class="plan-box"><strong>Annual Plan</strong><br/>365 Days • 4,000 ETB<button type="button" class="btn" onclick="selectPlan('Annual Plan (365 Days — 4,000 ETB)')">Select</button></div>
+        </div>
+        <p id="planStatus" style="margin-top:10px;font-size:0.88rem;color:#0369a1;"></p>
+        <p class="note-warn">For enforced per-use billing and payment verification across all users, connect a backend service (/api/subscriptions/checkout & /api/usage/consume) with Chapa or Telebirr webhooks.</p>
+      </div>
+    </div>
+
+    <div id="adminView" class="view">
+      <div class="card">
+        <h3>Owner-Only STG 4th Edition Update Format</h3>
+        <div id="ownerLockSection">
+          <div class="lock-banner"><strong>Owner Access Protected:</strong> Enter your Owner PIN to unlock STG 4th Edition updates and export format. (Initial PIN: <code>2026</code> — you can change it once unlocked.)</div>
+          <label for="ownerPinInput">Owner PIN</label>
+          <input id="ownerPinInput" type="password" placeholder="Enter Owner PIN" />
+          <button type="button" class="btn" onclick="unlockOwnerPanel()">Unlock Owner Panel</button>
+          <p id="ownerLockMsg" style="margin-top:8px;font-size:0.86rem;color:#b91c1c;"></p>
+        </div>
+
+        <div id="ownerEditorSection" style="display:none;">
+          <p style="font-size:0.84rem;color:#065f46;font-weight:700;">Owner Mode Unlocked</p>
+          <label for="admWard">Ward / Section</label>
+          <select id="admWard">
+            <option value="medical">Medical & Infectious (Ch. 8) / GI / Heme / Cardio / Endocrine</option>
+            <option value="pediatrics">Ch. 16: Pediatrics & Neonatal</option>
+            <option value="sti">Ch. 17: STI</option>
+            <option value="dermatology">Ch. 18: Skin Diseases</option>
+            <option value="surgical">Surgical & Trauma</option>
+            <option value="gynecology">Gynecology & Obstetrics</option>
+            <option value="psychiatry">Psychiatry</option>
+            <option value="oral_dental">11. Oral & Dental</option>
+            <option value="palliative">20. Palliative Care</option>
+          </select>
+          <label for="admTitle">Section / Condition Title</label>
+          <input id="admTitle" type="text" placeholder="e.g. Updated STG 4th Ed. Protocol Title" />
+          <label for="admNote">First-Line / Second-Line / Surgical / Care Note</label>
+          <textarea id="admNote" placeholder="Enter STG 4th Edition update note..."></textarea>
+          <button type="button" class="btn" onclick="saveAdminStg()">Save & Generate Update Format</button>
+          <p id="adminMsg" style="margin-top:8px;font-size:0.88rem;color:#047857;"></p>
+
+          <label for="newOwnerPin">Change Owner PIN (Optional)</label>
+          <input id="newOwnerPin" type="text" placeholder="Enter new Owner PIN (e.g. 8899)" />
+          <button type="button" class="btn btn-secondary" onclick="changeOwnerPin()">Update Owner PIN</button>
+          <button type="button" class="btn btn-secondary" onclick="lockOwnerPanel()">Lock Owner Panel</button>
+
+          <h3>Structured Update Format (For Global Release / Documentation)</h3>
+          <div id="updateExportSnippet" class="export-box">No custom update generated yet. Fill Title & Note above and click "Save & Generate Update Format".</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ALL_SINGLE_INVESTIGATIONS = [
+      { id: "ob_bp", name: "Obstetric BP", options: ["None", "Low BP / Hypotension", "High BP (≥140/90 mmHg)", "Severe High BP (≥160/110 mmHg)", "Normal BP"], placeholder: "Blank space: Enter BP value (e.g. 85/55 or 165/110 mmHg)..." },
+      { id: "urine_protein", name: "Urine Protein (Proteinuria)", options: ["None", "Positive (+1 to +3)", "Trace", "Negative"], placeholder: "Blank space: Dipstick / 24h protein note..." },
+      { id: "ob_ultrasound", name: "Obstetric / Pelvic Ultrasound", options: ["None", "Retained placental tissue", "Uterine atony / subinvolution", "Placenta previa / abruption", "Adnexal / Ectopic / Intrauterine / PID tubo-ovarian / Multiple or Molar finding", "Normal"], placeholder: "Blank space: Ultrasound finding / GA / FHR..." },
+      { id: "cbc", name: "CBC / Coagulation / Platelets", options: ["None", "Elevated WBC / Leukocytosis", "Low Hb (Anemia)", "Thrombocytopenia (Low Platelets)", "Sickling / Hemolysis", "High Hb", "Normal"], placeholder: "Blank space: Hb (g/dL), WBC, Platelets, PT/INR, smear..." },
+      { id: "rvs", name: "RVS / HIV & STI Serology (RPR/VDRL/TPHA)", options: ["None", "Positive", "HIV Positive", "RPR / VDRL / TPHA Reactive (Syphilis)", "HBsAg Positive", "Negative", "Indeterminate"], placeholder: "Blank space: HIV, RPR titer, TPHA, CD4/VL..." },
+      { id: "sti_swab", name: "Urethral / Vaginal / Ulcer Microscopy & Gram Stain / Wet Mount", options: ["None", "Gram-negative intracellular diplococci (Gonorrhea)", "Trichomonas / Clue cells / Candida (Wet mount/KOH)", "Pus cells ≥5/HPF (NGU/Cervicitis)", "Normal"], placeholder: "Blank space: Gram stain, KOH, wet mount, pH..." },
+      { id: "skin_micro", name: "Skin Scraping (KOH) / Gram Stain / Tzanck / Wood Lamp", options: ["None", "Fungal hyphae / spores (KOH Positive)", "Bacterial cocci / pus (Impetigo/Cellulitis)", "Scabies mites / burrows", "Depigmented Wood's lamp enhancement (Vitiligo)", "Normal"], placeholder: "Blank space: KOH, skin scraping, biopsy/patch note..." },
+      { id: "malaria", name: "Malaria Test (RDT / Blood Film)", options: ["None", "Plasmodium falciparum", "Plasmodium vivax", "Mixed (P. falciparum + P. vivax)", "Negative"], placeholder: "Blank space: Parasite density / RDT note..." },
+      { id: "rbg", name: "RBG / Glucose & HbA1c", options: ["None", "Low Glucose (Hypoglycemia)", "High Glucose / DKA", "Elevated HbA1c", "Normal"], placeholder: "Blank space: Enter RBG (mg/dL), FBG, or HbA1c..." },
+      { id: "ketones", name: "Ketones / Osmolality / Amylase-Lipase", options: ["None", "Ketone Positive (+)", "Elevated Amylase / Lipase", "High Osmolality / Dehydration", "Negative"], placeholder: "Blank space: Ketones / Amylase / Lipase / Osmolality..." },
+      { id: "lipid_panel", name: "Lipid Profile", options: ["None", "High LDL-C", "High Triglycerides", "Low HDL-C", "Mixed Dyslipidemia", "Normal"], placeholder: "Blank space: Total Chol, LDL, HDL, Triglycerides..." },
+      { id: "calcium_bone", name: "Serum Calcium / Vitamin D / Bone Panel", options: ["None", "Low Calcium (Hypocalcemia)", "High Calcium (Hypercalcemia)", "Low Vitamin D / Bone Loss", "Normal"], placeholder: "Blank space: Calcium, Phosphate, PTH, Vit D, DEXA..." },
+      { id: "bilirubin", name: "Serum Bilirubin & Viral Hepatitis Serology", options: ["None", "Elevated Bilirubin (Neonatal / Adult Jaundice)", "HBsAg / Anti-HCV / HAV-HEV Positive", "Normal"], placeholder: "Blank space: Total/Direct Bilirubin, phototherapy threshold, HBsAg/Anti-HCV..." },
+      { id: "cxr", name: "Chest X-Ray & Echocardiography", options: ["None", "Infiltrate", "Consolidation", "Pleural Effusion", "Cardiomegaly / CHD / RHD / Valvular or Vegetation finding", "Normal"], placeholder: "Blank space: CXR / Echocardiography finding..." },
+      { id: "ecg", name: "ECG", options: ["None", "Arrhythmia / Atrial Fibrillation / SVT / Block", "Ventricular Arrhythmia / Conduction Block", "ST-segment / Chamber hypertrophy / Ischemia", "Normal"], placeholder: "Blank space: ECG rate / rhythm / intervals / ST-T..." },
+      { id: "brain_ct", name: "Brain CT / MRI / EEG", options: ["None", "EEG Epileptiform discharges", "Ischemic infarct", "Hemorrhagic lesion", "Structural lesion", "Normal"], placeholder: "Blank space: EEG / Brain CT / MRI finding..." },
+      { id: "sputum_tb", name: "Sputum / Gastric Aspirate AFB / GeneXpert", options: ["None", "MTB Detected / AFB Positive", "Negative"], placeholder: "Blank space: GeneXpert / AFB / RIF status..." },
+      { id: "renal_rft", name: "RFT (Creatinine / Urea / Electrolytes)", options: ["None", "Elevated Creatinine / Urea (AKI/CKD)", "Electrolyte abnormality (K+/Na+)", "Normal"], placeholder: "Blank space: Creatinine, Urea, Na+, K+, eGFR..." },
+      { id: "hepatic_lft", name: "LFT (AST / ALT / Albumin / INR)", options: ["None", "Elevated AST / ALT", "Low Albumin / High INR (Cirrhosis/Liver dysfunction)", "Normal"], placeholder: "Blank space: AST, ALT, ALP, Albumin, INR..." },
+      { id: "thyroid_tsh", name: "Thyroid / Pediatric Growth & Endocrine Panel", options: ["None", "High TSH / Low T4 (Congenital/Acquired Hypothyroidism)", "Low TSH / High T4 or T3", "Goiter / Nodule on Ultrasound", "GH / Cortisol / Puberty abnormality", "Normal"], placeholder: "Blank space: TSH, Free T4, Free T3, bone age, anthropometry..." },
+      { id: "stool", name: "Stool Examination & Occult Blood", options: ["None", "Giardia / Entamoeba / Helminths / Cysts", "RBCs / Mucus / Pus cells", "Melena / Occult Blood / Hematochezia", "Normal"], placeholder: "Blank space: Stool microscopy / occult blood / appearance..." },
+      { id: "urinalysis", name: "Urinalysis & Blood / CSF Cultures", options: ["None", "WBC / Leukocytes / Nitrites positive (UTI)", "Hematuria / Proteinuria / Casts (Nephritis/Nephrotic)", "Glucose & Ketones positive", "Blood / CSF culture positive", "Normal"], placeholder: "Blank space: Urinalysis / CSF / Blood culture result..." },
+      { id: "surg_imaging", name: "Abdominal / Scrotal / Renal / Limb Ultrasound, CT or Doppler", options: ["None", "Testicular torsion / Epididymo-orchitis / Hydrocele", "Hydronephrosis / Renal parenchymal change", "Gallstones / Cholecystitis / Biliary dilation", "Ascites / Cirrhosis / Liver Abscess / Pancreatitis", "Intussusception / Appendicitis / Abscess / DVT / Bowel / Mass", "Normal"], placeholder: "Blank space: Abdominal/Pelvic/Scrotal/Limb US/CT/Doppler note..." }
+    ];
+
+    const wardGuides = {
+      medical: {
+        symptoms: [
+          "Fever / chills / rigors / headache / myalgia / splenomegaly / rash / eschar (Malaria, Typhoid, Typhus, Relapsing Fever, Brucellosis, Anthrax, Leishmaniasis)",
+          "Cough / pleuritic chest pain / tachypnea / hypoxia / night sweats / weight loss (Pneumonia, Pleural/Lung infection, TB)",
+          "Neck stiffness / headache / photophobia / altered consciousness / seizures (Acute Bacterial Meningitis)",
+          "Watery or bloody diarrhea / tenesmus / vomiting / dehydration / dysuria / flank pain (Infectious Diarrhea, UTI)",
+          "Epigastric pain / reflux / GI bleeding / jaundice / ascites / RUQ pain (Dyspepsia, PUD, GERD, GI Bleed, Hepatitis, Cirrhosis, Biliary, Liver Abscess, Pancreatitis)",
+          "Pallor / fatigue / bleeding / petechiae / lymphadenopathy / leg swelling / dyspnea (Anemia, Thrombocytopenia, VTE/PE, Heme Malignancy)",
+          "Skin patch with sensory loss / thickened peripheral nerves (Leprosy)",
+          "Acute confusion / fluctuating attention / agitation / disorientation (Delirium)"
+        ]
+      },
+      pediatrics: {
+        symptoms: [
+          "16.1 Pediatric Emergency: Shock / severe dehydration / respiratory distress / status epilepticus / coma / poisoning",
+          "16.2–16.3 Child Fever / Measles / Malaria / Pneumonia / Croup (Stridor) / Bronchiolitis / Asthma",
+          "16.4–16.7 Child Edema / Hematuria / Dysuria / Pallor / Bleeding / Joint pain / Heart murmur or CHF",
+          "16.8–16.10 Child Polyuria-DKA / Short stature / Diarrhea-Vomiting / Seizures or Epilepsy",
+          "16.11–16.12 Child Behavioral/ADHD/Autism/Mood concern OR Severe Wasting / Bilateral Pitting Edema (SAM / MUAC <11.5 cm)",
+          "16.13 Neonatal: Poor feeding / lethargy / fever or hypothermia / jaundice / fast breathing / umbilical redness / convulsions"
+        ]
+      },
+      sti: {
+        symptoms: [
+          "17.2–17.3 Urethral discharge / dysuria (or persistent/recurrent urethral discharge after treatment)",
+          "17.4 Genital ulcer(s) / painful vesicles or painless indurated chancre (Genital Ulcer Syndrome)",
+          "17.5–17.6 Vaginal discharge / itching / odor OR Lower abdominal/pelvic pain with cervical motion tenderness (PID)",
+          "17.7–17.9 Acute painful scrotal swelling OR Painful inguinal bubo OR Glans/foreskin redness & discharge (Balanitis)",
+          "17.10–17.13 Positive Syphilis RPR/VDRL OR Cauliflower genital warts OR Nocturnal itchy papules (Genital Scabies) OR Pubic lice"
+        ]
+      },
+      dermatology: {
+        symptoms: [
+          "18.3–18.5 Dry scaly skin / Generalized pruritus / Comedones, papules, pustules or nodules on face/trunk (Acne Vulgaris)",
+          "18.6 Bacterial Skin: Honey-crusted erosions (Impetigo) / Tender warm spreading erythema (Cellulitis/Erysipelas) / Furuncle or Abscess",
+          "18.7 Fungal Skin: Annular scaly plaques (Tinea corporis/capitis/pedis/unguium) / Hypopigmented macules (Pityriasis versicolor) / Intertriginous candidiasis",
+          "18.8–18.9 Ectoparasite/Viral: Burrows & nocturnal itch (Scabies) / Lice / Painful dermatomal vesicles (Herpes Zoster) / Warts / Molluscum",
+          "18.10 Drug Reaction: Morbilliform drug rash / Urticaria-Angioedema / Mucosal erosions & skin detachment (SJS / TEN)",
+          "18.11–18.13 Eczema (pruritic erythematous/lichenified dermatitis) / Well-demarcated silvery-scale plaques (Psoriasis) / Depigmented macules (Vitiligo)"
+        ]
+      },
+      surgical: {
+        symptoms: [
+          "Diffuse or severe abdominal pain / guarding / rebound / rigidity / fever (Peritonitis / Acute abdomen)",
+          "Right upper quadrant pain / fever / Murphy sign / RUQ abscess / jaundice (Cholecystitis / Liver Abscess)",
+          "Bone pain / limb swelling / warm tender joint / refusal to bear weight (Osteomyelitis / Septic Arthritis)",
+          "Animal bite / wound / trismus or muscle spasms / skin eschar (Rabies / Tetanus / Anthrax)",
+          "Anal bleeding / fissure / perianal abscess or fistula / scrotal swelling (Anorectal / Hydrocele)",
+          "Burns / trauma / active bleeding"
+        ]
+      },
+      gynecology: {
+        symptoms: [
+          "Persistent/intractable vomiting in pregnancy / weight loss / ketonuria / dehydration (Hyperemesis Gravidarum / HEG)",
+          "Vaginal bleeding / abdominal cramping / passed tissue / missed period (Abortion / APH / Ectopic / Molar)",
+          "Headache / blurred vision / epigastric pain / high BP",
+          "Postpartum vaginal bleeding / uterine atony / retained tissue",
+          "Postpartum fever / foul lochia / uterine tenderness (Puerperal sepsis)",
+          "Lower abdominal/pelvic pain / vaginal discharge / dysuria (PID/STI)"
+        ]
+      },
+      psychiatry: {
+        symptoms: [
+          "Acute fluctuating confusion / inattention / altered consciousness / sleep-wake reversal (Delirium)",
+          "Hallucinations / Delusions / Disorganized speech or behavior (Schizophrenia / Psychosis)",
+          "Low mood / Anhedonia / Hopelessness / Suicidal ideation (Depression)",
+          "Elevated or irritable mood / Decreased need for sleep / Grandiosity (Mania / Bipolar)",
+          "Anxiety / Panic / Restlessness / Phobia",
+          "Suicidal ideation / Risk"
+        ]
+      },
+      oral_dental: {
+        symptoms: [
+          "Toothache / thermal or sweet sensitivity / tooth decay / cavity (Dental caries / Pulpitis)",
+          "Facial/gum/jaw swelling / pus / throbbing pain / fever (Dental abscess / Pericoronitis)",
+          "Red, swollen, or bleeding gums / bad breath / loose teeth (Gingivitis / Periodontitis)",
+          "Painful mouth/tongue/cheek ulcer or white patches/plaques (Oral ulcer / Aphthous / Oral candidiasis)",
+          "Knocked-out, loosened, or fractured tooth after trauma (Dental trauma / Tooth fracture)",
+          "Non-healing oral ulcer/mass / persistent mouth pain / difficulty chewing or swallowing (Oral cancer)"
+        ]
+      },
+      palliative: {
+        symptoms: ["Pain (mild/moderate/severe)", "Fever", "Respiratory symptoms (dyspnea/secretions)", "GI symptoms (nausea/vomiting/constipation)", "Urinary symptoms (retention/dysuria)", "Skin problems (wound/pressure/itch)", "Infection signs", "Neuropsychiatric (delirium/anxiety/depression)", "Psychosocial distress", "Spiritual care needs", "End-of-life comfort needs"]
+      }
+    };
+
+    const STORAGE_KEY = "stg4_custom_ward_updates_v1";
+    const PIN_KEY = "stg4_owner_pin_v1";
+    const USAGE_KEY = "stg4_cases_completed_v1";
+
+    let customWardUpdates = {};
+    let ownerPin = "2026";
+    let casesCompleted = 0;
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) customWardUpdates = JSON.parse(saved);
+      const savedPin = localStorage.getItem(PIN_KEY);
+      if (savedPin) ownerPin = savedPin;
+      const savedUsage = localStorage.getItem(USAGE_KEY);
+      if (savedUsage) casesCompleted = parseInt(savedUsage, 10) || 0;
+    } catch (e) {}
+
+    const state = {
+      demographics: null,
+      vitals: {},
+      cc: "",
+      ccDuration: "",
+      directDiagnosis: "",
+      isDirectTwoPage: false,
+      symptoms: new Set(),
+      invResults: {},
+      invCustomNotes: {},
+      extraInvIds: new Set(),
+      caseCountedThisRun: false
+    };
+
+    function getInvNameById(invId) {
+      const found = ALL_SINGLE_INVESTIGATIONS.find(i => i.id === invId);
+      return found ? found.name : invId;
+    }
+
+    function formatDurationClean(dur) {
+      if (!dur) return "";
+      return String(dur).replace(/,\s*/g, " ").trim();
+    }
+
+    function getSelectedInvArray(invId) {
+      const val = state.invResults[invId];
+      if (Array.isArray(val) && val.length) return val;
+      if (typeof val === "string" && val && val !== "None") return [val];
+      return ["None"];
+    }
+
+    function flattenInvText(invObj) {
+      const items = [];
+      Object.entries(invObj || {}).forEach(([k, v]) => {
+        const label = getInvNameById(k);
+        const arr = Array.isArray(v) ? v : (v ? [v] : []);
+        arr.forEach(opt => {
+          if (opt && opt !== "None") items.push(`${label}: ${opt}`);
+        });
+      });
+      return items.join(" | ");
+    }
+
+    function renderUsageUI() {
+      const pill = document.getElementById("usagePill");
+      if (pill) pill.textContent = `Cases Completed: ${casesCompleted}`;
+      const detail = document.getElementById("usageDetailText");
+      if (detail) detail.textContent = `Current session/device usage count: ${casesCompleted} clinical case(s) completed. Choose a usage pack or subscription plan below.`;
+    }
+
+    function parseBP(bpStr) {
+      if (!bpStr) return null;
+      const m = bpStr.match(/(\d{2,3})\s*\/\s*(\d{2,3})/);
+      if (!m) return null;
+      return { sbp: parseInt(m[1], 10), dbp: parseInt(m[2], 10) };
+    }
+
+    function parseNum(str) {
+      if (!str) return null;
+      const m = String(str).match(/(\d+(?:\.\d+)?)/);
+      return m ? parseFloat(m[1]) : null;
+    }
+
+    function hasWord(text, word) {
+      return new RegExp(`\\b${word}\\b`, "i").test(text || "");
+    }
+
+    function isLeishmaniasisCase(text) {
+      return (text || "").toLowerCase().includes("leishman") || hasWord(text, "kala-azar") || hasWord(text, "kalaazar");
+    }
+
+    function isPediatricContext(text, wardKey, demo) {
+      if (wardKey === "pediatrics") return true;
+      const t = (text || "").toLowerCase();
+      if (t.includes("pediatric") || t.includes("paediatric") || t.includes("child") || t.includes("infant") || t.includes("neonat") || t.includes("newborn") || t.includes("kwashiorkor") || t.includes("marasmus") || hasWord(t, "sam") || t.includes("croup") || t.includes("bronchiolitis")) return true;
+      const ageStr = (demo?.age || "").toLowerCase();
+      if (ageStr.includes("month") || ageStr.includes("day") || ageStr.includes("week")) return true;
+      const ageNum = parseNum(ageStr);
+      if (ageNum !== null && ageNum < 15) return true;
+      return false;
+    }
+
+    function resolveChapter16PediatricDriver(text, wardKey, demo) {
+      const t = (text || "").toLowerCase();
+      const isPed = isPediatricContext(t, wardKey, demo);
+
+      if (t.includes("neonat") || t.includes("newborn") || t.includes("umbilical") || t.includes("ophthalm") || t.includes("asphyxia") || t.includes("kernicterus") || (t.includes("jaundice") && isPed)) {
+        return "ped_16_13_neonatal";
+      }
+      if (t.includes("malnutrit") || hasWord(t, "sam") || hasWord(t, "mam") || t.includes("kwashiorkor") || t.includes("marasmus") || t.includes("muac") || t.includes("wasting") || t.includes("stunting") || t.includes("growth failure") || t.includes("failure to thrive")) {
+        return "ped_16_12_malnutrition";
+      }
+      if (isPed && (t.includes("emergenc") || t.includes("shock") || t.includes("status epilepticus") || t.includes("resuscit") || t.includes("poison") || t.includes("anaphylax") || t.includes("coma") || t.includes("severe dehydrat"))) {
+        return "ped_16_1_emergencies";
+      }
+      if (isPed && (t.includes("mental") || hasWord(t, "adhd") || t.includes("autism") || t.includes("enuresis") || t.includes("conduct") || t.includes("child depression") || t.includes("child anxiety") || t.includes("behavioral"))) {
+        return "ped_16_11_mental_health";
+      }
+      if (isPed && (t.includes("seizure") || t.includes("epilep") || t.includes("convuls") || t.includes("febrile fit") || t.includes("neurolog"))) {
+        return "ped_16_10_neurology_seizure";
+      }
+      if (t.includes("croup") || t.includes("bronchiolitis") || t.includes("epiglottitis") || (isPed && (t.includes("asthma") || t.includes("wheez") || t.includes("stridor") || t.includes("airway") || t.includes("respiratory") || t.includes("pneumonia")))) {
+        return "ped_16_3_respiratory";
+      }
+      if (isPed && (t.includes("renal") || t.includes("nephrotic") || t.includes("glomerulonephrit") || t.includes("nephrit") || t.includes("hematuria") || t.includes("urolog") || hasWord(t, "uti") || hasWord(t, "aki"))) {
+        return "ped_16_4_renal";
+      }
+      if (isPed && (t.includes("hematolog") || t.includes("anemia") || t.includes("sickle") || t.includes("hemophil") || t.includes("thrombocytop") || hasWord(t, "itp") || t.includes("leukemia"))) {
+        return "ped_16_5_hematologic";
+      }
+      if (isPed && (t.includes("rheumat") || t.includes("juvenile idiopathic") || hasWord(t, "jia") || t.includes("kawasaki") || t.includes("henoch") || hasWord(t, "hsp") || t.includes("lupus"))) {
+        return "ped_16_6_rheumatologic";
+      }
+      if (isPed && (t.includes("cardio") || t.includes("heart") || t.includes("congenital heart") || hasWord(t, "chd") || t.includes("rheumatic fever") || t.includes("rheumatic heart") || hasWord(t, "rhd") || t.includes("murmur") || hasWord(t, "chf"))) {
+        return "ped_16_7_cardiovascular";
+      }
+      if (isPed && (t.includes("endocrin") || t.includes("diabetes") || hasWord(t, "dka") || t.includes("thyroid") || t.includes("hypothyroid") || t.includes("rickets") || t.includes("adrenal") || t.includes("puberty"))) {
+        return "ped_16_8_endocrine";
+      }
+      if (isPed && (t.includes("gastro") || hasWord(t, "gi") || t.includes("diarr") || t.includes("vomit") || t.includes("constipat") || t.includes("reflux") || t.includes("gerd") || t.includes("intussuscept"))) {
+        return "ped_16_9_gi";
+      }
+      if (isPed && (t.includes("infect") || t.includes("measles") || t.includes("pertussis") || t.includes("whooping") || t.includes("mumps") || t.includes("varicella") || t.includes("malaria") || t.includes("meningit") || t.includes("sepsis") || hasWord(t, "tb") || hasWord(t, "hiv") || t.includes("fever"))) {
+        return "ped_16_2_infectious";
+      }
+      if (wardKey === "pediatrics") return "ped_16_2_infectious";
+      return null;
+    }
+
+    function buildChapter16PediatricPlan(driver, ccText, cleanDur, symArr, chosenDetails, wt, isDirectMode) {
+      const symLead = isDirectMode
+        ? `User-Entered Diagnosis "${ccText}" (2-Page Direct Flow)`
+        : (symArr.length ? `Driven by Signs/Symptoms [${symArr.join("; ")}]` : `Chief Complaint "${ccText}"`);
+      const durLabel = cleanDur || "Duration not specified";
+
+      const plans = {
+        ped_16_1_emergencies: {
+          diagnosis: `Specific Diagnosis (STG 16.1 • Pages 734–747): Pediatric Emergencies — ${symLead} (${chosenDetails || "ETAT ABCDE & RBG Assessment"}) (${durLabel})`,
+          clues: "ETAT emergency signs: obstructed/absent breathing, severe respiratory distress, shock, coma/AVPU=P/U, convulsions, or severe dehydration.",
+          rationale: "Follow pediatric ETAT ABCDE immediately: open airway, give 100% oxygen, check RBG, establish IV/IO access, and treat shock/seizures without delay.",
+          firstLine: [`Airway/Oxygen + IV/IO Ringer's Lactate or 0.9% NaCl bolus (20 mL/kg rapidly for ${wt} in non-SAM shock) + 10% Dextrose IV (2–5 mL/kg if hypoglycemic) + Diazepam IV/rectal (0.2–0.5 mg/kg) for active seizures • Route: IV/IO/Rectal/Inhalation • Duration: Immediate resuscitation.`],
+          secondLine: [`Phenobarbital or Phenytoin IV loading for refractory status epilepticus; Epinephrine IM (0.01 mg/kg of 1:1000) for anaphylaxis • Route: IV/IM • Duration: Acute stabilization.`],
+          surgical: "Obtain urgent pediatric surgical review if trauma, acute abdomen, intussusception, or tension pneumothorax is present.",
+          nutrition: "Keep NPO during resuscitation/coma/seizures; start maintenance IV fluids and resume age-appropriate feeds once stabilized.",
+          nonPharm: "Continuous monitoring of HR, RR, SpO2, BP, capillary refill, Temp, RBG, AVPU/GCS, and urine output."
+        },
+        ped_16_2_infectious: {
+          diagnosis: `Specific Diagnosis (STG 16.2 • Pages 748–797): Common Infectious Diseases in Children — ${symLead} (${chosenDetails || "Pediatric Fever, Rash & Danger-Sign Screen"}) (${durLabel})`,
+          clues: "Pediatric fever, rash/exanthem (measles, varicella), paroxysmal cough (pertussis), malaria, meningitis, sepsis, TB, or HIV exposure.",
+          rationale: "Screen for pediatric danger signs, give age/weight-dosed antimicrobials/antimalarials per STG, Vitamin A in measles, hydration, and fever control.",
+          firstLine: [`Weight-based STG therapy for ${wt}: Amoxicillin / Ceftriaxone, ACT or IV Artesunate, Azithromycin/Erythromycin, Vitamin A (measles: 50,000–200,000 IU PO by age) + Paracetamol (10–15 mg/kg PO every 6h) • Route: PO/IV/IM • Duration: Per specific pediatric infection.`],
+          secondLine: [`Inpatient IV broad-spectrum antibiotics, oxygen, seizure control, or referral if danger signs/complications develop • Route: IV/PO • Duration: Per clinical response.`],
+          surgical: "Evaluate for surgical complications (empyema, mastoiditis, abscess, osteomyelitis/septic arthritis) if focal signs appear.",
+          nutrition: "Continue breastfeeding and frequent energy-dense meals during illness; encourage extra fluids/ORS.",
+          nonPharm: "Isolate contagious cases (measles/varicella/pertussis), check immunization card, and counsel caregivers on danger signs."
+        },
+        ped_16_3_respiratory: {
+          diagnosis: `Specific Diagnosis (STG 16.3 • Pages 798–808): Respiratory and Airway Diseases in Children — ${symLead} (${chosenDetails || "RR by Age, Chest Indrawing, SpO2 & Stridor/Wheeze"}) (${durLabel})`,
+          clues: "Age-specific fast breathing, lower chest wall indrawing, stridor (croup), wheezing (bronchiolitis/asthma), grunting, cyanosis, or SpO2 <90%.",
+          rationale: "Give oxygen if SpO2 <90% or severe distress; treat pneumonia with Amoxicillin/Ampicillin+Gentamicin; croup with Dexamethasone; acute asthma with Salbutamol + systemic steroids.",
+          firstLine: [`Pneumonia: Amoxicillin (40 mg/kg BID PO for ${wt} x 5d) or Ampicillin + Gentamicin IV (severe). Croup: Dexamethasone (0.15–0.6 mg/kg PO/IM/IV). Acute Asthma: Inhaled Salbutamol + Prednisolone (1–2 mg/kg PO) + Oxygen if SpO2 <90% • Route: PO/IV/Inhalation • Duration: 3–5 days.`],
+          secondLine: [`Ceftriaxone IV, Magnesium Sulfate IV, or airway support for severe/refractory cases • Route: IV/Inhalation • Duration: Per severity.`],
+          surgical: "Urgent ENT/anesthesia/surgical airway support if severe upper airway obstruction or thoracic drainage for empyema is needed.",
+          nutrition: "Small frequent feeds/breastfeeding once distress improves; use NG tube or IV maintenance fluids if tachypnea prevents safe oral feeding.",
+          nonPharm: "Keep child calm (especially in croup), clear nasal secretions gently, and monitor RR, indrawing, and SpO2."
+        },
+        ped_16_4_renal: {
+          diagnosis: `Specific Diagnosis (STG 16.4 • Pages 809–816): Renal and Urologic Diseases in Children — ${symLead} (${chosenDetails || "Urinalysis, BP, Edema & RFT Evaluation"}) (${durLabel})`,
+          clues: "Periorbital/generalized edema & proteinuria (Nephrotic), hematuria/hypertension post-strep (AGN), dysuria/fever (UTI), or rising creatinine.",
+          rationale: "Check BP, urinalysis, and RFT; treat pediatric UTI promptly; manage AGN fluid/BP/salt restriction; treat nephrotic syndrome with Prednisolone.",
+          firstLine: [`Pediatric UTI: Amoxicillin-Clavulanate or Cephalexin/Cefixime PO (or Ceftriaxone IV if febrile) for ${wt}. Nephrotic: Prednisolone (2 mg/kg/day PO). AGN: Salt/fluid restriction + Furosemide (1–2 mg/kg) ± Nifedipine/Hydralazine • Route: PO/IV • Duration: 7–14d UTI; 4–6w daily then taper for Nephrotic.`],
+          secondLine: [`Pediatric nephrology referral for steroid-resistant nephrotic syndrome, severe AKI/hyperkalemia, or recurrent febrile UTI • Route: PO/IV • Duration: Per specialist.`],
+          surgical: "Pediatric urology/surgical review if obstructive uropathy, vesicoureteral reflux, or renal abscess is suspected.",
+          nutrition: "No-added-salt diet during edema/hypertension; adequate protein and balanced calories.",
+          nonPharm: "Daily weight, BP, urine dipstick, and strict intake/output charting."
+        },
+        ped_16_5_hematologic: {
+          diagnosis: `Specific Diagnosis (STG 16.5 • Pages 817–827): Hematologic Diseases in Children — ${symLead} (${chosenDetails || "CBC, Hb, Reticulocytes, Smear & Sickling"}) (${durLabel})`,
+          clues: "Pallor, fatigue, low Hb/MCV (IDA), painful vaso-occlusive crises/dactylitis/splenomegaly (SCD), or petechiae/mucosal bleeding (ITP).",
+          rationale: "Identify severe anemia needing packed RBC transfusion; treat nutritional IDA with elemental iron + deworming; manage SCD crises with hydration, analgesia, and infection screen.",
+          firstLine: [`IDA: Elemental Iron (3–6 mg/kg/day PO for ${wt}) + Albendazole/Mebendazole. SCD Crisis: Oral/IV hydration + Paracetamol/Ibuprofen/Morphine + Folic acid + antibiotics if febrile • Route: PO/IV • Duration: 3 months iron; acute crisis care.`],
+          secondLine: [`Packed RBC transfusion (10–15 mL/kg) if severe symptomatic anemia/Hb <4–5 g/dL; Prednisolone/IVIG for severe mucosal bleeding in ITP • Route: IV/PO • Duration: Per clinical status.`],
+          surgical: "Pediatric surgical/hematology consultation for splenic sequestration, priapism, gallstones, or osteomyelitis.",
+          nutrition: "Iron-rich foods with Vitamin C; avoid tea with meals.",
+          nonPharm: "Vaccination & penicillin prophylaxis in sickle cell disease, malaria prevention, and caregiver danger-sign counseling."
+        },
+        ped_16_6_rheumatologic: {
+          diagnosis: `Specific Diagnosis (STG 16.6 • Pages 828–832): Rheumatologic Diseases in Children — ${symLead} (${chosenDetails || "Joint Exam, Fever Duration, Rash/Mucosal & Echo/Urinalysis"}) (${durLabel})`,
+          clues: "Joint swelling/morning stiffness ≥6 weeks (JIA), fever ≥5 days with mucocutaneous signs (Kawasaki), or palpable purpura with GI/joint/renal signs (HSP).",
+          rationale: "Rule out septic arthritis/osteomyelitis first; control inflammation with NSAIDs/corticosteroids; treat Kawasaki disease urgently with IVIG + Aspirin.",
+          firstLine: [`JIA: Ibuprofen (30–40 mg/kg/day PO for ${wt}) or Naproxen + physiotherapy. Kawasaki: IVIG (2 g/kg IV) + Aspirin per STG. HSP: Supportive hydration + Paracetamol/NSAID (if renal function normal) • Route: PO/IV • Duration: Per STG protocol.`],
+          secondLine: [`Prednisolone or Methotrexate / pediatric rheumatology referral for persistent JIA, refractory Kawasaki, or nephritis • Route: PO/IV • Duration: Per specialist.`],
+          surgical: "Orthopedic/pediatric surgery review if joint aspiration is needed to exclude septic arthritis or intussusception complicates HSP.",
+          nutrition: "Balanced diet with adequate calcium and Vitamin D.",
+          nonPharm: "Physiotherapy, uveitis screening in JIA, and serial BP/urinalysis monitoring in HSP."
+        },
+        ped_16_7_cardiovascular: {
+          diagnosis: `Specific Diagnosis (STG 16.7 • Pages 833–844): Cardiovascular Diseases in Children — ${symLead} (${chosenDetails || "HR/BP, Murmur, Hepatomegaly, CXR & Echo"}) (${durLabel})`,
+          clues: "Tachypnea, tachycardia, feeding difficulty, hepatomegaly, edema, murmur (CHD/RHD), or Jones criteria (rheumatic fever).",
+          rationale: "Relieve congestion with diuretics/ACE inhibitors, treat acute rheumatic fever with Benzathine Penicillin + anti-inflammatory therapy, and maintain secondary RHD prophylaxis.",
+          firstLine: [`Heart Failure: Furosemide (1–2 mg/kg PO/IV for ${wt}) + Enalapril/Captopril + Oxygen if hypoxic. Rheumatic Fever: Benzathine Penicillin G IM + Aspirin/Prednisolone • Route: PO/IV/IM • Duration: Acute stabilization & long-term secondary prophylaxis.`],
+          secondLine: [`Pediatric cardiology referral for surgical/catheter repair of CHD or severe valvular RHD • Route: IV/Surgical • Duration: Per cardiology plan.`],
+          surgical: "Refer to pediatric cardiac surgery/interventional cardiology for definitive repair of symptomatic CHD or severe RHD.",
+          nutrition: "High-calorie small frequent feeds in infants with CHF and moderate sodium restriction if edematous.",
+          nonPharm: "Strict monthly Benzathine Penicillin secondary prophylaxis and daily weight/respiratory monitoring."
+        },
+        ped_16_8_endocrine: {
+          diagnosis: `Specific Diagnosis (STG 16.8 • Pages 845–856): Endocrine Disorders in Children — ${symLead} (${chosenDetails || "RBG, Ketones/pH, TSH/T4 & Calcium/Vit D"}) (${durLabel})`,
+          clues: "Polyuria, polydipsia, Kussmaul breathing/DKA (T1DM), prolonged neonatal jaundice/constipation/developmental delay (Hypothyroidism), or bowed legs/widened wrists (Rickets).",
+          rationale: "In pediatric DKA: rehydrate slowly over 48h, start regular insulin after initial fluid bolus, and replace potassium; in congenital hypothyroidism: start Levothyroxine immediately.",
+          firstLine: [`Pediatric DKA: 0.9% NaCl slow IV rehydration (10 mL/kg over 1h, then deficit + maintenance over 48h for ${wt}) + Regular Insulin IV infusion (0.05–0.1 units/kg/hr) + KCl. Hypothyroidism: Levothyroxine (10–15 mcg/kg/day PO). Rickets: Vitamin D3 + Calcium • Route: IV/PO/SC • Duration: Acute DKA; lifelong T1DM/hypothyroidism; 8–12w rickets.`],
+          secondLine: [`Basal-bolus subcutaneous insulin post-DKA; pediatric endocrinology referral for complex endocrine/growth disorders • Route: SC/PO • Duration: Long-term.`],
+          surgical: "No routine surgery unless orthopedic correction is needed for severe residual rachitic deformity.",
+          nutrition: "Carbohydrate-consistent meals for T1DM, adequate calcium/Vitamin D, and safe sunlight exposure.",
+          nonPharm: "Hourly neuro-checks, RBG, and electrolytes during DKA; caregiver training on insulin and regular TSH/HbA1c follow-up."
+        },
+        ped_16_9_gi: {
+          diagnosis: `Specific Diagnosis (STG 16.9 • Pages 857–860): Gastrointestinal Disorders in Children — ${symLead} (${chosenDetails || "Hydration Plan A/B/C, Bilious Vomiting & Stool Check"}) (${durLabel})`,
+          clues: "Stool frequency/blood, dehydration (Plan A/B/C), bilious vomiting/currant-jelly stool (surgical red flags), or constipation.",
+          rationale: "Assess dehydration (Plan A/B/C), rehydrate with ORS or IV Ringer's Lactate, give Zinc for 10–14 days, and rule out surgical obstruction if bilious vomiting occurs.",
+          firstLine: [`Plan A/B: Low-osmolarity ORS (75 mL/kg over 4h in Plan B for ${wt}). Plan C: Ringer's Lactate 100 mL/kg IV. Plus Zinc Sulfate (10 mg <6m or 20 mg ≥6m PO daily x 10–14 days). Constipation: Polyethylene Glycol or Lactulose PO • Route: PO/IV • Duration: Rehydration until corrected; Zinc 10–14 days.`],
+          secondLine: [`Ciprofloxacin/Azithromycin if bloody diarrhea (dysentery) or cholera; Ondansetron if persistent non-bilious vomiting blocks ORT • Route: PO/IV • Duration: 3–5 days.`],
+          surgical: "Urgent pediatric surgical referral if bilious vomiting, abdominal distension, guarding, or suspected intussusception/appendicitis.",
+          nutrition: "Continue breastfeeding and age-appropriate energy-rich feeding during and after diarrhea; increase fiber and fluids for constipation.",
+          nonPharm: "Handwashing with soap, safe water/sanitation, and caregiver danger-sign counseling."
+        },
+        ped_16_10_neurology_seizure: {
+          diagnosis: `Specific Diagnosis (STG 16.10 • Pages 861–867): Neurologic Diseases in Children — Seizure Disorders & Epilepsy — ${symLead} (${chosenDetails || "Seizure Type, Fever/Meningitis Screen, RBG & EEG"}) (${durLabel})`,
+          clues: "Focal vs generalized seizures, febrile vs afebrile, CNS infection/hypoglycemia/electrolyte triggers, and developmental history.",
+          rationale: "Stop acute seizure >5 min with benzodiazepines, exclude meningitis/hypoglycemia/malaria, and start maintenance antiseizure medication for epilepsy.",
+          firstLine: [`Acute Seizure (>5 min): Diazepam (0.2–0.3 mg/kg IV or 0.5 mg/kg rectal for ${wt}). Maintenance Epilepsy: Phenobarbital (3–5 mg/kg/day PO) or Sodium Valproate (15–30 mg/kg/day PO) or Carbamazepine • Route: IV/Rectal/PO • Duration: Acute termination; ≥2 years seizure-free maintenance.`],
+          secondLine: [`Phenytoin or Levetiracetam / pediatric neurology referral for drug-resistant epilepsy • Route: IV/PO • Duration: Per neurology plan.`],
+          surgical: "Neurosurgical evaluation if structural brain lesion, hydrocephalus, or intracranial mass/abscess is identified.",
+          nutrition: "Balanced nutrition; monitor folate/Vitamin D on long-term antiseizure therapy.",
+          nonPharm: "Seizure first aid (recovery position, do NOT put objects in mouth), water/fire safety, and medication adherence."
+        },
+        ped_16_11_mental_health: {
+          diagnosis: `Specific Diagnosis (STG 16.11 • Pages 868–879): Mental Health in Children — ${symLead} (${chosenDetails || "Developmental, School, Family & Psychosocial Assessment"}) (${durLabel})`,
+          clues: "Inattention/hyperactivity (ADHD), social communication deficits (ASD), persistent sadness/irritability, or nocturnal bedwetting ≥5 yrs.",
+          rationale: "Prioritize psychosocial, behavioral, parent-training, and school-based interventions first; rule out medical/hearing/vision/abuse causes.",
+          firstLine: [`Behavioral & Parent-Management Training + School Support + Psychoeducation (for ${wt}); Enuresis: Bedwetting alarm & voiding schedule; Depression/Anxiety: CBT / family therapy • Route: Behavioral/PO • Duration: Ongoing structured follow-up.`],
+          secondLine: [`Child/adolescent psychiatry referral for severe comorbidities, suicidal risk, or complex pharmacotherapy • Route: Multidisciplinary • Duration: Ongoing.`],
+          surgical: "No surgical intervention unless urologic/spinal pathology accompanies enuresis.",
+          nutrition: "Regular balanced meals, healthy sleep hygiene, and limiting evening caffeine/fluids in enuresis.",
+          nonPharm: "Positive reinforcement, structured routines, caregiver support, and screening for trauma or neglect."
+        },
+        ped_16_12_malnutrition: {
+          diagnosis: `Specific Diagnosis (STG 16.12 • Pages 880–895): Childhood Malnutrition & Growth Problems (SAM / MAM) — ${symLead} (${chosenDetails || "MUAC, WFH Z-Score, Bilateral Pitting Edema & Appetite Test"}) (${durLabel})`,
+          clues: "MUAC <11.5 cm, Weight-for-Height < -3 SD, or bilateral pitting edema (SAM); check medical complications and appetite test.",
+          rationale: "Uncomplicated SAM with good appetite → OTP with RUTF + Amoxicillin. Complicated SAM or failed appetite → Inpatient Stabilization Center (F-75 → F-100/RUTF) following the 10-step SAM protocol.",
+          firstLine: [`Uncomplicated SAM (OTP): RUTF (dosed by ${wt}) + Amoxicillin PO x 7 days + Vitamin A / Albendazole. Complicated SAM (Inpatient): F-75 (130 mL/kg/day for ${wt}) + ReSoMal (NEVER standard ORS unless cholera) + Ampicillin + Gentamicin IV + 10% Dextrose if RBG <54 mg/dL • Route: PO/NG/IV • Duration: Until WFH ≥ -2 SD & edema-free.`],
+          secondLine: [`Transition from F-75 to F-100/RUTF in rehabilitation phase; cautious packed RBC transfusion (10 mL/kg) ONLY if Hb <4 g/dL or respiratory distress • Route: PO/IV • Duration: Per SAM phase.`],
+          surgical: "No routine surgery; avoid unnecessary IV fluids/diuretics in kwashiorkor edema.",
+          nutrition: "Follow strict 10-step SAM feeding progression (frequent small F-75 feeds initially, then catch-up growth; iron ONLY in rehabilitation phase).",
+          nonPharm: "Prevent hypothermia, monitor RBG, Temp, RR, weight, and edema daily, and provide caregiver counseling."
+        },
+        ped_16_13_neonatal: {
+          diagnosis: `Specific Diagnosis (STG 16.13 • Pages 896–918): Neonatal Diseases — ${symLead} (${chosenDetails || "Neonatal Danger Signs, RBG, Bilirubin & Sepsis Workup"}) (${durLabel})`,
+          clues: "Poor feeding/suck, lethargy, convulsions, RR ≥60/min, chest indrawing, fever (≥37.5°C) or hypothermia (<35.5°C), umbilical redness, or jaundice.",
+          rationale: "Treat suspected neonatal sepsis immediately with empirical IV Ampicillin + Gentamicin; maintain thermal protection (KMC) and normoglycemia; manage jaundice with phototherapy/exchange transfusion.",
+          firstLine: [`Neonatal Sepsis: Ampicillin (50 mg/kg IV every 8–12h for ${wt}) + Gentamicin (3–5 mg/kg IV/IM every 24h) + 10% Dextrose IV if RBG <45 mg/dL. Jaundice: Intensive Phototherapy per bilirubin nomogram. Ophthalmia Neonatorum: Ceftriaxone (25–50 mg/kg IV/IM single dose) + Azithromycin/Erythromycin • Route: IV/IM/Phototherapy • Duration: 7–10 days sepsis.`],
+          secondLine: [`Cefotaxime or Ceftazidime + Gentamicin/Vancomycin if meningitis/nosocomial sepsis; Exchange Transfusion if bilirubin exceeds exchange threshold • Route: IV • Duration: Per NICU protocol.`],
+          surgical: "Urgent pediatric surgical consultation if necrotizing enterocolitis (NEC), intestinal obstruction, or congenital anomaly is suspected.",
+          nutrition: "Early exclusive breastfeeding or expressed breast milk via cup/NG tube; IV 10% Dextrose maintenance if unable to feed.",
+          nonPharm: "Kangaroo Mother Care (KMC), strict hand hygiene, clean cord care, and continuous monitoring of HR, RR, SpO2, Temp, and RBG."
+        }
+      };
+
+      return plans[driver] || null;
+    }
+
+    function resolveChapter17StiDriver(text, wardKey) {
+      const t = (text || "").toLowerCase();
+
+      if (t.includes("persistent urethral") || t.includes("recurrent urethral")) return "sti_17_3_persistent_uds";
+      if (t.includes("urethral discharge") || hasWord(t, "uds") || t.includes("gonorrh") || t.includes("chlamyd") || t.includes("urethritis")) return "sti_17_2_urethral_discharge";
+      if (t.includes("genital ulcer") || hasWord(t, "gus") || t.includes("chancre") || t.includes("chancroid") || t.includes("genital herpes") || t.includes("hsv-2")) return "sti_17_4_genital_ulcer";
+      if (t.includes("vaginal discharge") || t.includes("trichomon") || t.includes("bacterial vaginosis") || t.includes("vulvovaginal candid") || t.includes("cervicitis")) return "sti_17_5_vaginal_discharge";
+      if (t.includes("lower abdominal pain") || t.includes("pelvic inflammatory") || hasWord(t, "pid") || t.includes("cervical motion tenderness")) return "sti_17_6_lower_abd_pid";
+      if (t.includes("scrotal swelling") || t.includes("epididymo-orchitis") || t.includes("epididymitis") || t.includes("orchitis")) return "sti_17_7_scrotal_swelling";
+      if (t.includes("inguinal bubo") || hasWord(t, "bubo") || t.includes("lymphogranuloma venereum") || hasWord(t, "lgv")) return "sti_17_8_inguinal_bubo";
+      if (t.includes("balanitis") || t.includes("balanoposthitis") || hasWord(t, "bal")) return "sti_17_9_balanitis";
+      if (t.includes("syphilis") || hasWord(t, "rpr") || hasWord(t, "vdrl") || hasWord(t, "tpha") || t.includes("treponema")) return "sti_17_10_syphilis";
+      if (t.includes("genital wart") || t.includes("condyloma") || hasWord(t, "hpv")) return "sti_17_11_genital_warts";
+      if (t.includes("genital scabies")) return "sti_17_12_genital_scabies";
+      if (t.includes("pediculosis pubis") || t.includes("pubic lice") || t.includes("crab lice")) return "sti_17_13_pediculosis_pubis";
+      if (t.includes("prevention of sti") || t.includes("sti prevention") || t.includes("sti overview") || wardKey === "sti") return "sti_17_1_14_overview_prevention";
+
+      return null;
+    }
+
+    function buildChapter17StiPlan(driver, ccText, cleanDur, symArr, chosenDetails, wt, isDirectMode) {
+      const symLead = isDirectMode
+        ? `User-Entered Diagnosis "${ccText}" (2-Page Direct Flow)`
+        : (symArr.length ? `Driven by Signs/Symptoms [${symArr.join("; ")}]` : `Chief Complaint "${ccText}"`);
+      const durLabel = cleanDur || "Duration not specified";
+
+      const plans = {
+        sti_17_1_14_overview_prevention: {
+          diagnosis: `Specific Diagnosis (STG 17.1 & 17.14 • Pages 919 & 949–951): STI Overview, Syndromic Approach & STI Prevention — ${symLead} (${chosenDetails || "Syndromic Classification, HIV/Syphilis Screen & Partner Care"}) (${durLabel})`,
+          clues: "Sexual history, STI syndrome identification, HIV & syphilis screening, pregnancy status, and partner exposure.",
+          rationale: "Deliver single-visit syndromic treatment covering common pathogens, offer HIV & syphilis testing, promote condoms/prevention, and treat sexual partners.",
+          firstLine: [`Syndromic STI therapy per specific syndrome (for ${wt}) + Universal HIV & Syphilis (RPR/TPHA) testing + Condom provision & Partner Notification/Treatment • Route: PO/IM • Duration: Per syndrome.`],
+          secondLine: [`Etiologic testing and specialist referral if persistent/recurrent symptoms or complicated STI occurs • Route: PO/IM/IV • Duration: Per specialist.`],
+          surgical: "Evaluate for abscess drainage or surgical emergencies (e.g., testicular torsion, tubo-ovarian abscess) when red flags exist.",
+          nutrition: "Maintain hydration and balanced nutrition.",
+          nonPharm: "4 Cs of STI Management: Compliance, Condoms, Counseling, and Contact (partner) tracing & treatment."
+        },
+        sti_17_2_urethral_discharge: {
+          diagnosis: `Specific Diagnosis (STG 17.2 • Pages 920–922): Urethral Discharge Syndrome (UDS) — ${symLead} (${chosenDetails || "Gonorrhea & Chlamydia Dual Syndromic Coverage"}) (${durLabel})`,
+          clues: "Mucopurulent or watery urethral discharge, dysuria, urethral itching, and sexual exposure history.",
+          rationale: "Treat empirically for BOTH Neisseria gonorrhoeae and Chlamydia trachomatis at the first visit, offer HIV/syphilis testing, and treat sexual partners.",
+          firstLine: [`Cefixime (400 mg PO single dose) OR Ceftriaxone (250–500 mg IM single dose) PLUS Azithromycin (1 g PO single dose) OR Doxycycline (100 mg PO every 12h for 7 days) • Route: PO/IM • Duration: Single dose + 7 days (if Doxycycline).`],
+          secondLine: [`Proceed to STG 17.3 Persistent/Recurrent UDS protocol (add Metronidazole 2 g PO single dose + Spectinomycin/Gentamicin/Erythromycin per resistance) • Route: PO/IM • Duration: Per 17.3.`],
+          surgical: "No surgical intervention unless periurethral abscess or urethral stricture develops.",
+          nutrition: "Maintain adequate oral hydration.",
+          nonPharm: "Abstain from sex until 7 days after both patient and partner(s) complete treatment; offer HIV & syphilis screening and condoms."
+        },
+        sti_17_3_persistent_uds: {
+          diagnosis: `Specific Diagnosis (STG 17.3 • Page 923): Persistent / Recurrent Urethral Discharge Syndrome — ${symLead} (${chosenDetails || "Reinfection Check, Trichomonas & Resistant Gonorrhea Coverage"}) (${durLabel})`,
+          clues: "Urethral discharge or dysuria persisting >7 days after initial UDS therapy; assess adherence, re-exposure, Trichomonas, or resistant gonorrhea.",
+          rationale: "If non-adherent or re-exposed, repeat initial UDS regimen + partner treatment; if adherent and no re-exposure, cover Trichomonas and resistant pathogens.",
+          firstLine: [`If adherent & no re-exposure: Metronidazole (2 g PO single dose or 500 mg BID x 7d) + Erythromycin (500 mg PO QID x 7d) or Azithromycin (1 g PO) + Ceftriaxone (500 mg IM single dose) • Route: PO/IM • Duration: Single dose / 7 days.`],
+          secondLine: [`Refer to specialist/microbiology lab for urethral smear, culture, and susceptibility testing if still unresolved • Route: Specialist • Duration: Per culture.`],
+          surgical: "Urologic evaluation if chronic urethritis/stricture suspected.",
+          nutrition: "Maintain adequate hydration.",
+          nonPharm: "Verify partner treatment completion, counsel on abstinence during therapy, and re-offer HIV/syphilis testing."
+        },
+        sti_17_4_genital_ulcer: {
+          diagnosis: `Specific Diagnosis (STG 17.4 • Pages 924–927): Genital Ulcer Syndrome (GUS) — ${symLead} (${chosenDetails || "Syphilis, Chancroid & Genital Herpes Coverage"}) (${durLabel})`,
+          clues: "Painless indurated ulcer (Syphilis chancre), painful necrotic ulcer (Chancroid), or painful grouped vesicles/erosions (Genital Herpes/HSV), plus inguinal lymphadenopathy.",
+          rationale: "Treat syndromically for Syphilis AND Chancroid (and Herpes if vesicular/recurrent ulcers present), perform RPR/TPHA and HIV testing, and treat sexual partners.",
+          firstLine: [`Benzathine Penicillin G (2.4 million IU IM single dose) + Ciprofloxacin (500 mg PO BID x 3 days) OR Azithromycin (1 g PO single dose) + Acyclovir (400 mg PO TID x 7–10 days if vesicular/herpetic) • Route: IM/PO • Duration: Single dose + 3–10 days.`],
+          secondLine: [`Doxycycline (100 mg PO BID x 14 days) or Erythromycin (500 mg PO QID x 14 days) if severe penicillin allergy (non-pregnant) • Route: PO • Duration: 14 days.`],
+          surgical: "Aspirate fluctuant inguinal buboes through intact skin if present (do NOT incise/drain).",
+          nutrition: "Maintain normal balanced nutrition and hydration.",
+          nonPharm: "Keep ulcer clean and dry, abstain from sex until lesions heal, test for HIV & syphilis, and treat partners."
+        },
+        sti_17_5_vaginal_discharge: {
+          diagnosis: `Specific Diagnosis (STG 17.5 • Pages 928–930): Vaginal Discharge Syndrome (Vaginitis & Cervicitis) — ${symLead} (${chosenDetails || "BV/Trichomonas/Candida & Cervical Risk Assessment"}) (${durLabel})`,
+          clues: "Abnormal vaginal discharge (curdy white = Candida; frothy yellow-green = Trichomonas; fishy gray = BV; mucopurulent cervical discharge = Gonorrhea/Chlamydia), pruritus, or dysuria.",
+          rationale: "Treat vaginitis (BV/Trichomonas + Candida if curdy/itchy) AND add cervicitis coverage (Gonorrhea + Chlamydia) if cervical signs or STI risk factors are present.",
+          firstLine: [`Vaginitis: Metronidazole (2 g PO single dose or 500 mg BID x 7d — avoid 2 g single dose in 1st trimester pregnancy) + Clotrimazole vaginal pessary (200 mg nightly x 3 nights or 500 mg single dose) or Fluconazole (150 mg PO single dose if non-pregnant). If Cervicitis/STI risk: Add Cefixime (400 mg PO single dose) + Azithromycin (1 g PO single dose) • Route: PO/Intravaginal • Duration: 1–7 days.`],
+          secondLine: [`Metronidazole 500 mg PO BID x 7 days or Clotrimazole cream/pessary x 7 days for recurrent candidiasis • Route: PO/Intravaginal • Duration: 7 days.`],
+          surgical: "No surgical intervention; evaluate with speculum exam if abnormal bleeding or persistent symptoms.",
+          nutrition: "Maintain balanced nutrition and hydration.",
+          nonPharm: "Avoid vaginal douching/irritants, treat partner if Trichomonas/cervicitis present, offer HIV/syphilis testing, and provide condoms."
+        },
+        sti_17_6_lower_abd_pid: {
+          diagnosis: `Specific Diagnosis (STG 17.6 • Pages 931–932): Lower Abdominal Pain Syndrome / Pelvic Inflammatory Disease (PID) — ${symLead} (${chosenDetails || "Cervical Motion Tenderness, Pregnancy & Surgical Rule-Out"}) (${durLabel})`,
+          clues: "Lower abdominal/pelvic pain, cervical motion tenderness, uterine/adnexal tenderness, fever, or vaginal discharge; rule out ectopic pregnancy, appendicitis, and ovarian torsion first.",
+          rationale: "Exclude pregnancy/ectopic and surgical acute abdomen immediately; treat polymicrobial PID (Gonorrhea, Chlamydia, Anaerobes) promptly.",
+          firstLine: [`Outpatient PID: Ceftriaxone (250–500 mg IM single dose) + Doxycycline (100 mg PO BID x 14 days) + Metronidazole (400–500 mg PO BID x 14 days) • Route: IM + PO • Duration: 14 days.`],
+          secondLine: [`Inpatient IV PID (if pregnant, high fever/vomiting, tubo-ovarian abscess, or no improvement in 72h): Ceftriaxone IV + Doxycycline + Metronidazole IV/PO • Route: IV/PO • Duration: 14 days total.`],
+          surgical: "Urgent gynecologic/surgical intervention if ectopic pregnancy, ruptured tubo-ovarian abscess, or acute appendicitis is suspected.",
+          nutrition: "Maintain oral fluids and light nutrition (NPO with IV fluids if inpatient/surgical).",
+          nonPharm: "Reassess within 48–72 hours, abstain from sex until treatment completed, treat male partner(s), and screen for HIV/syphilis."
+        },
+        sti_17_7_scrotal_swelling: {
+          diagnosis: `Specific Diagnosis (STG 17.7 • Pages 933–934): Scrotal Swelling Syndrome (Epididymo-Orchitis vs Testicular Torsion Rule-Out) — ${symLead} (${chosenDetails || "Urgent Torsion Check & Gonorrhea/Chlamydia Coverage"}) (${durLabel})`,
+          clues: "Acute painful scrotal swelling and tenderness; MUST exclude testicular torsion (<6h surgical emergency) first.",
+          rationale: "Rule out testicular torsion immediately; treat infectious epididymo-orchitis covering Gonorrhea and Chlamydia + analgesia/scrotal support.",
+          firstLine: [`Ceftriaxone (250–500 mg IM single dose) + Doxycycline (100 mg PO BID x 10–14 days) + Ibuprofen/Paracetamol analgesia & scrotal elevation • Route: IM + PO • Duration: 10–14 days.`],
+          secondLine: [`Ciprofloxacin (500 mg PO BID x 10 days) or Levofloxacin if enteric organism suspected; inpatient IV antibiotics if septic • Route: PO/IV • Duration: 10–14 days.`],
+          surgical: "IMMEDIATE urologic/surgical emergency exploration if testicular torsion cannot be ruled out clinically or by Doppler ultrasound.",
+          nutrition: "Maintain adequate hydration and balanced diet.",
+          nonPharm: "Bed rest with scrotal elevation/support, cold packs, partner treatment, and HIV/syphilis testing."
+        },
+        sti_17_8_inguinal_bubo: {
+          diagnosis: `Specific Diagnosis (STG 17.8 • Pages 935–936): Inguinal Bubo Syndrome (LGV / Chancroid) — ${symLead} (${chosenDetails || "Painful Fluctuant Inguinal Nodes & Ulcer Screen"}) (${durLabel})`,
+          clues: "Painful, swollen, tender, or fluctuant inguinal/femoral lymph nodes (bubo), with or without genital ulcer.",
+          rationale: "Treat for LGV and Chancroid; aspirate fluctuant buboes through healthy skin rather than incising.",
+          firstLine: [`Doxycycline (100 mg PO BID x 14–21 days) + Ciprofloxacin (500 mg PO BID x 3 days) OR Azithromycin (1 g PO weekly x 3 weeks) • Route: PO • Duration: 14–21 days.`],
+          secondLine: [`Erythromycin (500 mg PO QID x 14–21 days) if pregnant/lactating or tetracycline-intolerant • Route: PO • Duration: 14–21 days.`],
+          surgical: "Aspirate fluctuant buboes through intact adjacent skin (avoid surgical incision/drainage which causes chronic sinus tracts).",
+          nutrition: "Maintain balanced nutrition and hydration.",
+          nonPharm: "Treat sexual partners, screen for HIV and syphilis, and abstain from sex until resolved."
+        },
+        sti_17_9_balanitis: {
+          diagnosis: `Specific Diagnosis (STG 17.9 • Pages 937–940): Balanitis / Balanoposthitis (BAL) — ${symLead} (${chosenDetails || "Candidal/Bacterial/Hygiene & Diabetes/STI Screen"}) (${durLabel})`,
+          clues: "Erythema, edema, soreness, itching, or subpreputial discharge of glans/foreskin; screen for candidiasis, bacterial superinfection, diabetes, and STIs.",
+          rationale: "Provide saline hygiene, topical antifungal (Clotrimazole/Miconazole) ± oral Fluconazole or antibacterial if purulent, and check RBG/HIV/syphilis.",
+          firstLine: [`Clotrimazole 1% or Miconazole 2% cream BID for 7–14 days (or Fluconazole 150 mg PO single dose) + saline washing; add Amoxicillin-Clavulanate or Cephalexin if bacterial infection • Route: Topical/PO • Duration: 7–14 days.`],
+          secondLine: [`Metronidazole (if anaerobic/ulcerative) or mild topical steroid short-term if non-infectious inflammation • Route: PO/Topical • Duration: 7 days.`],
+          surgical: "Refer to urology/surgery if acute paraphimosis or severe recurrent phimosis requiring circumcision occurs.",
+          nutrition: "Maintain balanced diet; optimize glycemic control if diabetic.",
+          nonPharm: "Wash glans/foreskin gently with warm saline/water daily and dry carefully, check RBG, and screen for HIV/syphilis."
+        },
+        sti_17_10_syphilis: {
+          diagnosis: `Specific Diagnosis (STG 17.10 • Pages 941–945): Syphilis Screening and Management — ${symLead} (${chosenDetails || "RPR/VDRL Titer, TPHA, Stage & Pregnancy Check"}) (${durLabel})`,
+          clues: "Reactive RPR/VDRL & TPHA/rapid treponemal test; stage as Early (<1–2 yrs), Late/Unknown duration, or Neurosyphilis/Congenital.",
+          rationale: "Benzathine Penicillin G is the treatment of choice for all non-neurosyphilis stages and prevents congenital syphilis in pregnancy.",
+          firstLine: [`Early Syphilis (<2 yrs): Benzathine Penicillin G (2.4 million IU IM single dose). Late Latent / Unknown: Benzathine Penicillin G (2.4 million IU IM once weekly x 3 weeks). Neurosyphilis: Aqueous Crystalline Penicillin G (3–4 million IU IV every 4h x 10–14 days) • Route: IM/IV • Duration: 1 dose (Early) / 3 weeks (Late).`],
+          secondLine: [`Non-pregnant Penicillin Allergy: Doxycycline (100 mg PO BID x 14d [Early] or 28d [Late]). Pregnant Penicillin Allergy: Penicillin desensitization + Benzathine Penicillin G • Route: PO/IM • Duration: 14–28 days.`],
+          surgical: "No surgical treatment; evaluate cardiovascular/neurologic complications in tertiary syphilis.",
+          nutrition: "Maintain normal balanced nutrition.",
+          nonPharm: "Monitor Jarisch-Herxheimer reaction in first 24h, repeat quantitative RPR at 3, 6, 12 months, test for HIV, and treat partners."
+        },
+        sti_17_11_genital_warts: {
+          diagnosis: `Specific Diagnosis (STG 17.11 • Pages 946–947): Genital Warts (Condylomata Acuminata — HPV) — ${symLead} (${chosenDetails || "External/Mucosal Lesion Location & Pregnancy Check"}) (${durLabel})`,
+          clues: "Flesh-colored, flat, papular, or cauliflower-like growths on vulva, penis, perineum, or perianal area.",
+          rationale: "Remove visible warts via cryotherapy/TCA/podophyllin (avoid podophyllin in pregnancy) or imiquimod/podophyllotoxin, and screen for HIV/STIs/cervical cancer.",
+          firstLine: [`Cryotherapy every 1–2 weeks OR Trichloroacetic Acid (TCA 80–90% weekly) OR Podophyllin 10–25% (wash off in 1–4h; CONTRAINDICATED in pregnancy) • Route: Topical/Procedural • Duration: Weekly until cleared (up to 6–12 weeks).`],
+          secondLine: [`Imiquimod 5% cream (3x/week overnight up to 16 weeks; non-pregnant) or surgical/electrocautery excision for extensive/refractory warts • Route: Topical/Surgical • Duration: Per response.`],
+          surgical: "Surgical excision, curettage, or electrosurgery for large, bulky, obstructive, or refractory genital warts.",
+          nutrition: "Maintain balanced nutrition.",
+          nonPharm: "Use TCA or cryotherapy ONLY during pregnancy; perform cervical screening in women, test for HIV/syphilis, and counsel on HPV vaccination."
+        },
+        sti_17_12_genital_scabies: {
+          diagnosis: `Specific Diagnosis (STG 17.12 • Page 948): Genital Scabies — ${symLead} (${chosenDetails || "Nocturnal Pruritus, Genital Papules/Nodules & Contact Treatment"}) (${durLabel})`,
+          clues: "Intense nocturnal itching with papules, excoriations, or nodules on penis, scrotum, vulva, or inner thighs, plus itching in contacts.",
+          rationale: "Apply topical scabicide from neck down and treat all sexual partners and close household contacts simultaneously.",
+          firstLine: [`Permethrin 5% cream (neck-to-toes including genitalia, wash off after 8–14h; repeat in 7 days) OR Benzyl Benzoate 25% emulsion (neck down x 24h on 2 consecutive days) • Route: Topical • Duration: 1–2 applications + day 7 repeat.`],
+          secondLine: [`Oral Ivermectin (200 mcg/kg PO single dose for ${wt}, repeated in 7–14 days; avoid in pregnancy/<15 kg) + antihistamine for post-scabietic itch • Route: PO • Duration: 2 doses 1–2 weeks apart.`],
+          surgical: "No surgical treatment.",
+          nutrition: "Maintain normal balanced diet.",
+          nonPharm: "Wash bedding, clothes, and towels in hot water or seal in a plastic bag for ≥72 hours; treat all partners/household contacts on the same day."
+        },
+        sti_17_13_pediculosis_pubis: {
+          diagnosis: `Specific Diagnosis (STG 17.13 • Page 949): Pediculosis Pubis (Pubic Lice) — ${symLead} (${chosenDetails || "Pubic Pruritus, Lice/Nits & Partner/Bedding Care"}) (${durLabel})`,
+          clues: "Pubic/perianal itching with visible crab lice or nits attached to pubic hair shafts.",
+          rationale: "Apply topical pediculicide to affected hairy areas, remove nits, decontaminate clothing/bedding, and treat sexual partners.",
+          firstLine: [`Permethrin 1% cream rinse (affected pubic/hairy areas, wash off after 10 min; repeat in 7–10 days) OR Benzyl Benzoate 25% lotion • Route: Topical • Duration: Single application + day 7–10 repeat.`],
+          secondLine: [`Oral Ivermectin (200 mcg/kg PO single dose, repeated in 7–10 days) or petrolatum ointment BID x 8–10 days if eyelashes involved • Route: PO/Ophthalmic • Duration: 7–10 days.`],
+          surgical: "No surgical treatment.",
+          nutrition: "Maintain normal balanced diet.",
+          nonPharm: "Wash/hot-dry or sun-dry clothes and bedding, comb out nits, treat sexual partners, and screen for co-existing STIs."
+        }
+      };
+
+      return plans[driver] || null;
+    }
+
+    function resolveChapter18SkinDriver(text, wardKey) {
+      const t = (text || "").toLowerCase();
+
+      if (t.includes("topical steroid") || t.includes("guideline for use of topical")) return "skin_18_2_topical_steroids";
+      if (t.includes("dry skin") || t.includes("xerosis") || t.includes("ichthyosis")) return "skin_18_3_dry_skin";
+      if (t.includes("itching") || (t.includes("pruritus") && !t.includes("scabies") && !t.includes("eczema"))) return "skin_18_4_itching";
+      if (t.includes("acne")) return "skin_18_5_acne";
+      if (t.includes("impetigo") || t.includes("cellulitis") || t.includes("erysipelas") || t.includes("furuncle") || t.includes("carbuncle") || t.includes("folliculitis") || t.includes("pyoderma") || t.includes("bacterial skin") || t.includes("soft tissue")) return "skin_18_6_bacterial";
+      if (t.includes("fungal") || t.includes("tinea") || t.includes("ringworm") || t.includes("pityriasis versicolor") || t.includes("candidiasis") || t.includes("onychomycosis") || t.includes("athlete's foot")) return "skin_18_7_fungal";
+      if (t.includes("scabies") || t.includes("pediculosis") || t.includes("lice") || t.includes("exo-parasitic") || t.includes("ectoparasit")) return "skin_18_8_ectoparasitic";
+      if (t.includes("herpes zoster") || t.includes("shingles") || t.includes("herpes simplex") || t.includes("molluscum") || t.includes("wart") || t.includes("verruca") || t.includes("viral skin")) return "skin_18_9_viral";
+      if (t.includes("drug reaction") || t.includes("stevens-johnson") || hasWord(t, "sjs") || hasWord(t, "ten") || t.includes("toxic epidermal") || t.includes("urticaria") || t.includes("angioedema") || t.includes("drug allergy")) return "skin_18_10_drug_reactions";
+      if (t.includes("eczema") || t.includes("atopic dermatitis") || t.includes("contact dermatitis") || t.includes("seborrheic dermatitis")) return "skin_18_11_eczema";
+      if (t.includes("psoriasis")) return "skin_18_12_psoriasis";
+      if (t.includes("vitiligo")) return "skin_18_13_vitiligo";
+      if (t.includes("dermatolog") || t.includes("skin disease") || wardKey === "dermatology") return "skin_18_1_overview";
+
+      return null;
+    }
+
+    function buildChapter18SkinPlan(driver, ccText, cleanDur, symArr, chosenDetails, wt, isDirectMode) {
+      const symLead = isDirectMode
+        ? `User-Entered Diagnosis "${ccText}" (2-Page Direct Flow)`
+        : (symArr.length ? `Driven by Signs/Symptoms [${symArr.join("; ")}]` : `Chief Complaint "${ccText}"`);
+      const durLabel = cleanDur || "Duration not specified";
+
+      const plans = {
+        skin_18_1_overview: {
+          diagnosis: `Specific Diagnosis (STG 18.1 • Page 952): Overview of Dermatologic Disease — ${symLead} (${chosenDetails || "Morphology, Distribution & Systemic Clue Review"}) (${durLabel})`,
+          clues: "Primary lesion morphology, distribution, pruritus/pain, systemic signs, and drug/exposure history.",
+          rationale: "Identify infectious, inflammatory, allergic, or drug-induced skin conditions accurately, avoid inappropriate topical steroids on infections, and protect the skin barrier.",
+          firstLine: [`Targeted STG dermatologic therapy matched to lesion type + gentle soap-free cleanser & emollient barrier support (for ${wt}) • Route: Topical/PO • Duration: Per specific diagnosis.`],
+          secondLine: [`KOH microscopy/culture/biopsy or dermatology referral if atypical, chronic, blistering, or unresponsive • Route: Specialist • Duration: Per evaluation.`],
+          surgical: "Incision & drainage or biopsy only when fluctuant abscess or diagnostic uncertainty requires.",
+          nutrition: "Maintain adequate hydration and balanced micronutrient-rich nutrition.",
+          nonPharm: "Avoid scratching, harsh soaps, and unprescribed combination steroid-antifungal creams."
+        },
+        skin_18_2_topical_steroids: {
+          diagnosis: `Specific Diagnosis (STG 18.2 • Pages 952–953): General Guideline for Use of Topical Corticosteroids — ${symLead} (${chosenDetails || "Potency Selection, Body Site & Duration Control"}) (${durLabel})`,
+          clues: "Steroid-responsive dermatosis vs contraindications (untreated fungal, bacterial, viral, or parasitic skin infections).",
+          rationale: "Match steroid potency to body site and severity, apply thinly, and taper to prevent atrophy or rebound.",
+          firstLine: [`Face/Flexures/Infants: Hydrocortisone 1% cream/ointment BID. Trunk/Extremities: Betamethasone valerate 0.1% or Mometasone 0.1% once/twice daily (+ emollient) • Route: Topical • Duration: 1–2 weeks acute flare, then taper/stop.`],
+          secondLine: [`Clobetasol propionate 0.05% (thick plaques/palms-soles ONLY for ≤2 weeks) or steroid-sparing emollient maintenance • Route: Topical • Duration: ≤2 weeks.`],
+          surgical: "No surgical treatment.",
+          nutrition: "Maintain normal balanced nutrition.",
+          nonPharm: "Never apply potent steroids to face, groin, axillae, or untreated tinea/impetigo; monitor for skin thinning or striae."
+        },
+        skin_18_3_dry_skin: {
+          diagnosis: `Specific Diagnosis (STG 18.3 • Page 953): Dry Skin (Xerosis) — ${symLead} (${chosenDetails || "Skin Barrier Hydration & Emollient Regimen"}) (${durLabel})`,
+          clues: "Rough, dry, flaky, finely scaling skin with mild tightness or itch.",
+          rationale: "Restore epidermal lipid barrier with frequent bland emollients applied immediately after brief lukewarm bathing.",
+          firstLine: [`White Soft Paraffin / Liquid Paraffin, Aqueous Cream, or Urea 5–10% emollient applied 2–4 times daily (especially within 3 minutes after bathing) • Route: Topical • Duration: Ongoing maintenance.`],
+          secondLine: [`Salicylic acid 2–5% + petrolatum ointment if thick hyperkeratotic scaling is present • Route: Topical • Duration: As needed.`],
+          surgical: "No surgical treatment.",
+          nutrition: "Maintain adequate daily water intake and balanced diet.",
+          nonPharm: "Use short lukewarm baths, substitute soap with aqueous cream/syndet cleanser, and wear soft cotton clothing."
+        },
+        skin_18_4_itching: {
+          diagnosis: `Specific Diagnosis (STG 18.4 • Page 954): Itching (Pruritus) — ${symLead} (${chosenDetails || "Cutaneous vs Systemic Cause Screen & Antipruritic Care"}) (${durLabel})`,
+          clues: "Localized or generalized pruritus; screen for xerosis, scabies, eczema, urticaria, drugs, or systemic causes (liver, renal, thyroid, iron deficiency, HIV).",
+          rationale: "Treat underlying dermatologic or systemic cause, soothe skin with emollients/calamine, and use daytime or nighttime antihistamines.",
+          firstLine: [`Emollient + Calamine lotion topically + Cetirizine (10 mg PO daily adults or weight-based for ${wt}) or Loratadine (10 mg PO daily) daytime, and Chlorpheniramine (4 mg PO at bedtime) if nocturnal itch • Route: Topical/PO • Duration: Until cause resolved.`],
+          secondLine: [`Targeted workup (CBC, RFT, LFT, TSH, HIV, RBG) and specialist treatment if chronic unexplained generalized pruritus persists • Route: Diagnostic/PO • Duration: Per underlying cause.`],
+          surgical: "No surgical treatment.",
+          nutrition: "Maintain adequate hydration and balanced diet.",
+          nonPharm: "Keep fingernails trimmed short, use cool compresses, avoid hot baths and wool/synthetic irritants."
+        },
+        skin_18_5_acne: {
+          diagnosis: `Specific Diagnosis (STG 18.5 • Pages 954–955): Acne Vulgaris — ${symLead} (${chosenDetails || "Comedonal vs Inflammatory/Nodulocystic Grading"}) (${durLabel})`,
+          clues: "Comedones, inflammatory papules, pustules, or deep nodules/cysts with scarring risk on face, chest, and back.",
+          rationale: "Combine follicular keratinization control (topical retinoid/benzoyl peroxide) with antibacterial/anti-inflammatory therapy; avoid antibiotic monotherapy.",
+          firstLine: [`Mild Comedonal: Benzoyl Peroxide 2.5–5% gel once daily + Adapalene 0.1% or Tretinoin 0.025–0.05% gel at night. Moderate Inflammatory: Add Clindamycin 1% / Erythromycin 2% topical OR Doxycycline (100 mg PO once/twice daily; avoid in pregnancy/<8 yrs) • Route: Topical/PO • Duration: 8–12 weeks minimum.`],
+          secondLine: [`Severe Nodulocystic / Scarring Acne: Oral Doxycycline + Benzoyl Peroxide + Topical Retinoid, or dermatology referral for oral Isotretinoin • Route: PO/Topical • Duration: 3–6 months.`],
+          surgical: "Comedone extraction or intralesional corticosteroid by specialist for large refractory cysts.",
+          nutrition: "Balanced healthy diet.",
+          nonPharm: "Wash face gently twice daily (do NOT squeeze/pick lesions), use non-comedogenic moisturizers, and counsel on slow 6–8 week improvement."
+        },
+        skin_18_6_bacterial: {
+          diagnosis: `Specific Diagnosis (STG 18.6 • Pages 956–960): Bacterial Infections of the Skin and Soft Tissue — ${symLead} (${chosenDetails || "Superficial Crusts vs Spreading Erythema/Abscess"}) (${durLabel})`,
+          clues: "Honey-colored crusts (Impetigo), painful hair-follicle pustules/boils (Folliculitis/Furuncle), or acute warm, tender, spreading erythema with fever (Cellulitis/Erysipelas).",
+          rationale: "Treat localized impetigo topically; treat extensive impetigo, furunculosis, or cellulitis with anti-staphylococcal/streptococcal antibiotics; drain fluctuant abscesses.",
+          firstLine: [`Localized Impetigo: Mupirocin 2% or Fusidic acid 2% ointment TID x 5–7 days. Extensive Impetigo / Cellulitis / Furuncle: Cloxacillin (500 mg PO QID adults or 50 mg/kg/day for ${wt}) OR Cephalexin (500 mg PO QID or 25–50 mg/kg/day) • Route: Topical/PO • Duration: 7–10 days.`],
+          secondLine: [`Severe Cellulitis / Systemic Toxicity: Cloxacillin IV or Ceftriaxone IV (or Clindamycin/Vancomycin if MRSA/penicillin allergy) • Route: IV • Duration: 7–14 days.`],
+          surgical: "Incision and drainage (I&D) for any fluctuant furuncle, carbuncle, or skin abscess; urgent debridement if necrotizing fasciitis suspected.",
+          nutrition: "Maintain hydration and protein-rich nutrition for wound healing.",
+          nonPharm: "Elevate affected limb in cellulitis, outline erythema borders, wash hands/towels separately, and treat underlying tinea pedis."
+        },
+        skin_18_7_fungal: {
+          diagnosis: `Specific Diagnosis (STG 18.7 • Pages 961–968): Fungal Infections of the Skin — ${symLead} (${chosenDetails || "Annular Scaly Plaques, Scalp/Nail Involvement & KOH"}) (${durLabel})`,
+          clues: "Annular scaly plaques with central clearing (Tinea corporis/cruris), scaly alopecia (Tinea capitis), interdigital maceration (Tinea pedis), or hypo/hyperpigmented macules (Pityriasis versicolor).",
+          rationale: "Use topical antifungals for localized skin tinea/candidiasis/pityriasis versicolor; use oral antifungals for Tinea capitis, nail infections, or extensive disease.",
+          firstLine: [`Localized Skin Tinea / Candidiasis: Clotrimazole 1% or Miconazole 2% or Terbinafine 1% cream BID x 2–4 weeks. Pityriasis Versicolor: Selenium sulfide 2.5% lotion or Ketoconazole 2% shampoo/cream x 2 weeks. Tinea Capitis: Griseofulvin (10–20 mg/kg/day PO with fatty meal for ${wt} x 6–8 weeks) or Terbinafine PO • Route: Topical/PO • Duration: 2–4w skin; 6–8w scalp.`],
+          secondLine: [`Itraconazole or Fluconazole PO (extensive dermatophytosis or onychomycosis: 6w fingernails, 12w toenails) • Route: PO • Duration: 2–12 weeks.`],
+          surgical: "No surgical treatment; avoid incised drainage of inflammatory kerion.",
+          nutrition: "Take oral Griseofulvin with fatty food to enhance absorption.",
+          nonPharm: "Keep skin folds dry, wear breathable cotton/open footwear, do not share combs/hats/towels, and avoid topical steroid creams."
+        },
+        skin_18_8_ectoparasitic: {
+          diagnosis: `Specific Diagnosis (STG 18.8 • Pages 969–970): Exo-Parasitic Infestation (Scabies / Pediculosis) — ${symLead} (${chosenDetails || "Interdigital/Wrist Burrows, Nocturnal Itch & Household Contacts"}) (${durLabel})`,
+          clues: "Intense nocturnal pruritus with burrows/papules in finger webs, wrists, axillae, waist, and genitalia (Scabies), or scalp/body lice and nits.",
+          rationale: "Apply topical scabicide/pediculicide properly and treat ALL close household contacts simultaneously while decontaminating clothing and bedding.",
+          firstLine: [`Scabies: Permethrin 5% cream (neck down for 8–14h; repeat in 7 days) OR Benzyl Benzoate 25% emulsion (neck down x 24h on 2 consecutive days). Head/Body Lice: Permethrin 1% lotion/shampoo (10 min; repeat in 7–10 days) • Route: Topical • Duration: 1–2 applications + day 7 repeat.`],
+          secondLine: [`Oral Ivermectin (200 mcg/kg PO single dose for ${wt}, repeated in 7–14 days for crusted/refractory scabies; avoid in pregnancy/<15 kg) + antihistamine for residual itch • Route: PO • Duration: 2 doses.`],
+          surgical: "No surgical treatment.",
+          nutrition: "Maintain normal balanced nutrition.",
+          nonPharm: "Treat ALL household members on the same day; wash/sun-dry or seal clothes and bedding for ≥72 hours."
+        },
+        skin_18_9_viral: {
+          diagnosis: `Specific Diagnosis (STG 18.9 • Pages 971–974): Viral Skin Disorders — ${symLead} (${chosenDetails || "Dermatomal Vesicles, Ophthalmic/HIV Check & Pain Control"}) (${durLabel})`,
+          clues: "Painful grouped vesicles in a single dermatome (Herpes Zoster), recurrent oral/genital vesicles (HSV), warts, or molluscum contagiosum.",
+          rationale: "Start oral Acyclovir within 72 hours of Herpes Zoster onset when indicated, control neuralgic pain, and prevent secondary infection.",
+          firstLine: [`Herpes Zoster: Acyclovir (800 mg PO 5 times daily x 7 days adults or weight-based for ${wt}) + Paracetamol/Ibuprofen/Amitriptyline for pain + Calamine/wet compresses. Cutaneous Warts: Salicylic acid 15–20% paint nightly or Cryotherapy • Route: PO/Topical • Duration: 7 days Acyclovir.`],
+          secondLine: [`IV Acyclovir (10 mg/kg every 8h) for disseminated/ophthalmic zoster or severe immunocompromise; urgent ophthalmology referral for V1/nasociliary lesions • Route: IV/Ophthalmic • Duration: 7–10 days.`],
+          surgical: "Gentle curettage or cryotherapy for persistent warts/molluscum when indicated.",
+          nutrition: "Maintain adequate hydration and balanced diet.",
+          nonPharm: "Offer HIV testing in young adults with Herpes Zoster and avoid contact with pregnant women/newborns/non-immune persons until crusted."
+        },
+        skin_18_10_drug_reactions: {
+          diagnosis: `Specific Diagnosis (STG 18.10 • Pages 975–980): Drug Reactions and Allergies — ${symLead} (${chosenDetails || "Culprit Drug Cessation, Mucosal/Blistering & Airway Screen"}) (${durLabel})`,
+          clues: "New rash after medication exposure; check urgently for mucosal erosions, skin blistering/Nikolsky sign (SJS/TEN), DRESS signs, or airway swelling.",
+          rationale: "STOP the suspected culprit drug immediately; treat mild urticaria/morbilliform rash symptomatically; treat SJS/TEN or anaphylaxis as an inpatient/burn-unit emergency.",
+          firstLine: [`STOP culprit drug immediately! Mild Morbilliform / Urticaria: Cetirizine (10 mg PO daily) or Chlorpheniramine (4 mg PO TID) + Calamine/Emollient. Severe Urticaria/Angioedema: Prednisolone (0.5–1 mg/kg PO x 3–5d) + Epinephrine IM if anaphylaxis. SJS / TEN: Immediate inpatient supportive care (IV fluids, sterile non-adherent dressings, eye/oral care, sepsis monitoring) • Route: PO/IM/IV • Duration: Acute emergency & recovery.`],
+          secondLine: [`ICU/Burn unit transfer, ophthalmologic lubrication, and targeted antibiotics ONLY if proven secondary infection in SJS/TEN • Route: IV/Ophthalmic • Duration: Per inpatient course.`],
+          surgical: "Wound/burn-unit care for extensive epidermal detachment in TEN; avoid aggressive debridement of detached epidermis.",
+          nutrition: "High-calorie, high-protein enteral/NG or IV nutritional and fluid/electrolyte support in SJS/TEN.",
+          nonPharm: "Document drug allergy prominently in chart and give written warning card to permanently avoid the offending drug."
+        },
+        skin_18_11_eczema: {
+          diagnosis: `Specific Diagnosis (STG 18.11 • Pages 981–985): Eczema — ${symLead} (${chosenDetails || "Pruritic Erythematous/Lichenified Patches & Barrier Care"}) (${durLabel})`,
+          clues: "Intensely pruritic erythematous papules/plaques, oozing/crusting (acute) or lichenification (chronic) in flexures (atopic), contact site, or seborrheic areas.",
+          rationale: "Repair skin barrier with liberal daily emollients, calm flares with age/site-appropriate topical corticosteroids, and treat secondary infection.",
+          firstLine: [`Daily Emollient + Topical Corticosteroid for flares: Hydrocortisone 1% cream BID (face/flexures/children) or Betamethasone valerate 0.1% BID (trunk/limbs for ${wt}) + Chlorpheniramine at night. Seborrheic Dermatitis: Ketoconazole 2% shampoo/cream + Hydrocortisone 1% short-term • Route: Topical/PO • Duration: 1–2 weeks steroid flare, continuous emollient.`],
+          secondLine: [`Add Cloxacillin/Cephalexin PO (7 days) if secondary bacterial infection; wet-wrap therapy or dermatology referral if severe/refractory • Route: PO/Topical • Duration: 7–14 days.`],
+          surgical: "No surgical treatment.",
+          nutrition: "Balanced diet.",
+          nonPharm: "Identify and avoid contact allergens/irritants, bathe briefly in lukewarm water, and apply emollient immediately after drying."
+        },
+        skin_18_12_psoriasis: {
+          diagnosis: `Specific Diagnosis (STG 18.12 • Pages 986–987): Psoriasis — ${symLead} (${chosenDetails || "Well-Demarcated Silvery-Scale Plaques, Nails & Joint Screen"}) (${durLabel})`,
+          clues: "Well-demarcated erythematous plaques with thick silvery-white scales on extensor elbows, knees, scalp, and lower back; check nails and joints.",
+          rationale: "Use emollients, keratolytics, and potent topical corticosteroids/coal tar for localized plaque psoriasis; refer extensive or arthropathic disease for systemic therapy.",
+          firstLine: [`Emollient + Betamethasone valerate 0.1% or Clobetasol propionate 0.05% ointment BID + Salicylic acid 2–5% ointment (avoid large areas in children) or Coal tar • Route: Topical • Duration: 2–4 weeks acute control, then maintenance.`],
+          secondLine: [`Dermatology referral for NB-UVB phototherapy or systemic Methotrexate / Acitretin if >10% BSA, erythrodermic, pustular, or psoriatic arthritis • Route: PO/Phototherapy • Duration: Per specialist.`],
+          surgical: "No surgical treatment.",
+          nutrition: "Maintain healthy weight and balanced diet; limit alcohol/smoking.",
+          nonPharm: "Avoid skin trauma (Koebner phenomenon) and drugs that flare psoriasis (beta-blockers, lithium, abrupt steroid withdrawal)."
+        },
+        skin_18_13_vitiligo: {
+          diagnosis: `Specific Diagnosis (STG 18.13 • Pages 987–988): Vitiligo — ${symLead} (${chosenDetails || "Depigmented Macules, Extent & Thyroid/Autoimmune Screen"}) (${durLabel})`,
+          clues: "Well-demarcated depigmented macules/patches with normal skin texture.",
+          rationale: "Initiate early topical corticosteroids (or topical calcineurin inhibitors on face/eyelids), protect depigmented skin from sunburn, and provide psychosocial support.",
+          firstLine: [`Localized Vitiligo: Betamethasone valerate 0.1% or Mometasone 0.1% cream once daily on trunk/limbs (or Hydrocortisone 1% / Tacrolimus 0.1% on face/eyelids) + Broad-spectrum Sunscreen (SPF ≥30) • Route: Topical • Duration: 3–6 months trial with steroid-free breaks.`],
+          secondLine: [`Dermatology referral for Narrowband UVB (NB-UVB) phototherapy if widespread or progressive vitiligo • Route: Phototherapy • Duration: Per specialist.`],
+          surgical: "Specialist melanocyte/skin grafting only for stable, localized, refractory vitiligo.",
+          nutrition: "Balanced diet; check TSH/CBC if autoimmune thyroid disease or anemia is suspected.",
+          nonPharm: "Reassure that vitiligo is non-contagious, advise daily sun protection, and offer psychosocial support."
+        }
+      };
+
+      return plans[driver] || null;
+    }
+
+    function isPsychiatryCase(text, wardKey) {
+      if (isLeishmaniasisCase(text)) return false;
+      if ((text || "").toLowerCase().includes("delirium")) return false;
+      return wardKey === "psychiatry" ||
+        text.includes("schizophren") || text.includes("psychos") || text.includes("psychotic") ||
+        text.includes("schizoaffective") || text.includes("depress") || text.includes("bipolar") ||
+        hasWord(text, "mania") || text.includes("manic") || text.includes("anxiety") ||
+        text.includes("panic") || text.includes("hallucinat") || text.includes("delusion") ||
+        text.includes("suicid") || text.includes("withdrawal") || text.includes("psychiatr");
+    }
+
+    function resolveInfectious270To500Driver(text) {
+      const t = (text || "").toLowerCase();
+
+      if (isLeishmaniasisCase(t)) return "id_8_21_leishmaniasis";
+      if (t.includes("leprosy") || t.includes("hansen")) return "id_8_28_leprosy";
+      if (t.includes("tuberculosis") || hasWord(t, "tb") || t.includes("mtb") || t.includes("gene-xpert") || t.includes("genexpert")) return "id_8_27_tb";
+      if (t.includes("tetanus") || t.includes("lockjaw") || t.includes("opisthotonos")) return "id_8_26_tetanus";
+      if (t.includes("rabies") || t.includes("hydrophobia") || t.includes("animal bite")) return "id_8_25_rabies";
+      if (t.includes("onchocerc") || t.includes("river blindness")) return "id_8_24_onchocerciasis";
+      if (t.includes("filariasis") || t.includes("elephantiasis")) return "id_8_23_filariasis";
+      if (t.includes("schistosom") || t.includes("bilharzia")) return "id_8_22_schistosomiasis";
+      if (t.includes("anthrax") || t.includes("eschar")) return "id_8_20_anthrax";
+      if (t.includes("brucell") || t.includes("undulant")) return "id_8_19_brucellosis";
+      if (t.includes("helminth") || t.includes("ascari") || t.includes("hookworm") || t.includes("trichur") || t.includes("taenia") || t.includes("strongyloid") || t.includes("pinworm") || t.includes("worm")) return "id_8_18_helminths";
+      if (t.includes("urinary tract") || hasWord(t, "uti") || t.includes("cystitis") || t.includes("pyelonephritis") || t.includes("dysuria")) return "id_8_17_uti";
+      if (t.includes("septic shock") || t.includes("sepsis")) return "id_8_16_sepsis";
+      if (t.includes("neutropenic")) return "id_8_15_neutropenic_fever";
+      if (t.includes("septic arthritis")) return "id_8_14_septic_arthritis";
+      if (t.includes("osteomyelit")) return "id_8_13_osteomyelitis";
+      if (t.includes("infectious diarr") || t.includes("dysentery") || t.includes("cholera") || t.includes("gastroenteritis") || t.includes("watery diarrhea") || t.includes("bloody diarrhea")) return "id_8_12_diarrheal";
+      if (t.includes("meningit") || t.includes("neck stiffness") || t.includes("kernig") || t.includes("brudzinski")) return "id_8_11_meningitis";
+      if (t.includes("pneumonia") || t.includes("pulmonary infection") || t.includes("lung abscess") || t.includes("empyema") || t.includes("pleural effusion")) return "id_8_10_pulmonary_inf";
+      if (t.includes("viral febrile") || t.includes("dengue") || t.includes("chikungunya") || t.includes("yellow fever") || t.includes("measles") || t.includes("varicella") || t.includes("chickenpox")) return "id_8_9_viral_febrile";
+      if (t.includes("relapsing fever") || t.includes("borrelia")) return "id_8_8_relapsing_fever";
+      if (t.includes("typhus") || t.includes("ricketts")) return "id_8_7_typhus";
+      if (t.includes("typhoid") || t.includes("enteric fever") || t.includes("salmonella typhi")) return "id_8_6_typhoid";
+      if (t.includes("malaria") || t.includes("falciparum") || t.includes("vivax")) return "id_8_5_malaria";
+      if (t.includes("acute febrile") || hasWord(t, "afi")) return "id_8_4_afi";
+      if (hasWord(t, "aids") || hasWord(t, "hiv") || t.includes("acquired immunodeficiency") || t.includes("opportunistic infection")) return "id_8_3_hiv_aids";
+      if (t.includes("principles of antimicrobial") || t.includes("antimicrobial selection") || t.includes("antibiotic stewardship")) return "id_8_2_abx_principles";
+      if (t.includes("surgical prophylaxis") || t.includes("antimicrobial prophylaxis in surgery") || t.includes("pre-op prophylaxis")) return "id_8_1_surg_prophylaxis";
+
+      return null;
+    }
+
+    function buildInfectious270To500Plan(driver, ccText, cleanDur, symArr, chosenDetails, wt) {
+      const symLead = symArr.length ? `Driven by Signs/Symptoms [${symArr.join("; ")}]` : `Chief Complaint "${ccText}"`;
+      const durLabel = cleanDur || "Duration not specified";
+
+      const plans = {
+        id_8_1_surg_prophylaxis: {
+          diagnosis: `Specific Diagnosis (STG 8.1 • Pages 270–276): Antimicrobial Prophylaxis in Surgery — ${symLead} (${chosenDetails || "Surgical Wound & Timing Review"}) (${durLabel})`,
+          clues: "Planned surgical procedure class, timing within 60 minutes prior to incision, and allergy/MRSA risk.",
+          rationale: "Administer appropriate single-dose or ≤24-hour perioperative prophylaxis timed before incision to prevent surgical site infection.",
+          firstLine: [`Cefazolin (IV single preoperative dose within 60 min before skin incision for ${wt}; add Metronidazole when anaerobic coverage is indicated) • Route: IV • Duration: Single dose or ≤24 hours perioperative.`],
+          secondLine: [`Clindamycin or Vancomycin (if severe beta-lactam allergy or MRSA risk per protocol) • Route: IV • Duration: Single preoperative dose / ≤24 hours.`],
+          surgical: "Maintain strict aseptic technique, normothermia, glycemic control, and timely redosing during prolonged procedures.",
+          nutrition: "Follow perioperative fasting and early postoperative nutritional recovery protocols.",
+          nonPharm: "Avoid routine continuation of prophylactic antibiotics postoperatively unless treating an established infection."
+        },
+        id_8_2_abx_principles: {
+          diagnosis: `Specific Diagnosis (STG 8.2 • Pages 277–282): Principles of Antimicrobial Regimen Selection — ${symLead} (${chosenDetails || "Stewardship & Susceptibility Review"}) (${durLabel})`,
+          clues: "Likely pathogen/site of infection, local resistance patterns, drug spectrum, renal/hepatic function, and culture results.",
+          rationale: "Select the most targeted, effective antimicrobial with proper dose, route, and duration, and monitor toxicity.",
+          firstLine: [`Targeted or empiric STG-recommended antimicrobial tailored to infection site, severity, and ${wt} • Route: PO/IV • Duration: Shortest effective course per diagnosis.`],
+          secondLine: [`Culture-guided or escalated antimicrobial therapy if clinical failure, resistance, or severe infection occurs • Route: IV/PO • Duration: Per specialist/culture guidance.`],
+          surgical: "Perform source control (abscess drainage, debridement, device removal) alongside antimicrobial therapy when indicated.",
+          nutrition: "Support hydration and nutritional status during infection recovery.",
+          nonPharm: "Monitor clinical response, drug adverse effects, and antibiotic stewardship."
+        },
+        id_8_3_hiv_aids: {
+          diagnosis: `Specific Diagnosis (STG 8.3 • Pages 283–347): HIV / AIDS & Opportunistic Infections — ${symLead} (${chosenDetails || "WHO Staging, RVS, CD4/VL & OI Screen"}) (${durLabel})`,
+          clues: "HIV serostatus, WHO clinical stage, CD4 count/viral load, weight loss, chronic fever/diarrhea/cough, or opportunistic/TB signs.",
+          rationale: "Initiate/continue ART per national guidelines, provide Cotrimoxazole Preventive Therapy (CPT) and TB care as indicated, and treat OIs promptly.",
+          firstLine: [`First-line Antiretroviral Therapy (e.g., TDF + 3TC + DTG once daily per national HIV guidelines) + Cotrimoxazole Preventive Therapy (CPT) for ${wt} • Route: PO • Duration: Lifelong ART; CPT per CD4/WHO criteria.`],
+          secondLine: [`Second-line/regimen switch per national ART guidelines + specific treatment for opportunistic infections • Route: PO/IV • Duration: Per OI/national protocol.`],
+          surgical: "Obtain specialist/surgical care for surgical complications, biopsies, or severe anorectal/opportunistic pathology.",
+          nutrition: "Provide high-energy, high-protein nutrition, micronutrient support, and safe water/food hygiene.",
+          nonPharm: "Counsel on adherence, disclosure/partner services, stigma reduction, and regular clinical/viral/CD4 monitoring."
+        },
+        id_8_4_afi: {
+          diagnosis: `Specific Diagnosis (STG 8.4 • Pages 348–350): Acute Febrile Illness (AFI) — ${symLead} (${chosenDetails || "Fever & Danger-Sign Evaluation"}) (${durLabel})`,
+          clues: "Acute fever (<14 days), localizing symptoms, malaria/typhoid/typhus/relapsing fever/sepsis clues, vitals, and basic lab/RDT results.",
+          rationale: "Screen for danger signs/sepsis and treatable endemic causes, start targeted/supportive care, and reassess closely.",
+          firstLine: [`Paracetamol (for ${wt}) + oral/IV rehydration + targeted antimicrobial/antimalarial therapy once specific AFI etiology is identified • Route: PO/IV • Duration: Until afebrile & etiology-specific course completed.`],
+          secondLine: [`Broad-spectrum IV antibiotics or referral/inpatient escalation if sepsis, shock, or persistent unexplained fever occurs • Route: IV • Duration: Per clinical severity.`],
+          surgical: "Evaluate for surgical/abscess/biliary/soft-tissue infection source if focal tenderness or acute abdomen is present.",
+          nutrition: "Encourage frequent fluids and light nutritious meals as tolerated.",
+          nonPharm: "Monitor Temp, BP, PR, RR, SpO2, and hydration; return immediately for stiff neck, confusion, rash/bleeding, or dyspnea."
+        },
+        id_8_5_malaria: {
+          diagnosis: `Specific Diagnosis (STG 8.5 • Pages 351–366): Malaria (Uncomplicated / Severe) — ${symLead} (${chosenDetails || "Parasitology/RDT & Severity Assessment"}) (${durLabel})`,
+          clues: "Fever/chills/rigors/headache/myalgia, microscopy or RDT result, and severe malaria signs.",
+          rationale: "Treat uncomplicated malaria promptly with recommended ACT (+ primaquine per protocol) and treat severe malaria immediately with IV/IM Artesunate.",
+          firstLine: [`Uncomplicated: Artemether-Lumefantrine (AL, weight-banded PO for ${wt} over 3 days) or national first-line ACT (+ Primaquine per vivax/protocol). Severe: IV or IM Artesunate (2.4 mg/kg for ${wt} at 0, 12, 24h then daily until able to take PO ACT) • Route: PO / IV / IM • Duration: 3 days ACT; ≥24h parenteral Artesunate then PO ACT.`],
+          secondLine: [`Alternative ACT or Quinine + Doxycycline/Clindamycin + supportive care for hypoglycemia, severe anemia, seizures, or shock • Route: PO/IV • Duration: Per STG malaria protocol.`],
+          surgical: "No routine surgery; monitor for splenic rupture if severe left upper quadrant pain/shock occurs.",
+          nutrition: "Maintain hydration and small frequent meals/glucose monitoring.",
+          nonPharm: "Use insecticide-treated bed nets (ITNs), monitor Temp, RBG, Hb, and neurological/renal status, and complete the full course."
+        },
+        id_8_6_typhoid: {
+          diagnosis: `Specific Diagnosis (STG 8.6 • Pages 367–370): Typhoid Fever (Enteric Fever) — ${symLead} (${chosenDetails || "Clinical, Blood/Stool & Serology Evaluation"}) (${durLabel})`,
+          clues: "Sustained fever, headache, abdominal pain, constipation or diarrhea, relative bradycardia, or GI bleeding/perforation signs.",
+          rationale: "Initiate appropriate antibiotic therapy active against Salmonella Typhi per local susceptibility/STG and watch closely for perforation/hemorrhage.",
+          firstLine: [`Azithromycin or Ciprofloxacin or Ceftriaxone (dosed for ${wt} per Ethiopian STG & local resistance profile) + Paracetamol & hydration • Route: PO/IV • Duration: 7–14 days per agent & severity.`],
+          secondLine: [`Ceftriaxone IV or specialist/surgical care if complicated by intestinal perforation, GI bleeding, or shock • Route: IV • Duration: 10–14 days.`],
+          surgical: "Obtain urgent surgical consultation if acute abdominal pain, guarding/rebound, or signs of typhoid perforation develop.",
+          nutrition: "Provide soft, easily digestible, high-calorie, high-protein meals and adequate fluids.",
+          nonPharm: "Ensure safe drinking water, handwashing, and sanitation; monitor Temp, abdominal signs, and hydration."
+        },
+        id_8_7_typhus: {
+          diagnosis: `Specific Diagnosis (STG 8.7 • Pages 371–372): Typhus — ${symLead} (${chosenDetails || "Vector, Rash & Fever Evaluation"}) (${durLabel})`,
+          clues: "High fever, severe headache, myalgia, rash, lice/flea/mite exposure, and hygiene/crowding setting.",
+          rationale: "Treat promptly with Doxycycline and perform delousing/vector control to stop transmission.",
+          firstLine: [`Doxycycline (100 mg PO every 12h adults or weight-based for ${wt}) + Paracetamol & hydration • Route: PO • Duration: 1–7 days per STG/clinical response.`],
+          secondLine: [`Chloramphenicol or Azithromycin + supportive ICU/fluid care if complicated • Route: PO/IV • Duration: Per STG.`],
+          surgical: "No primary surgical treatment unless secondary complication requires care.",
+          nutrition: "Maintain adequate hydration and balanced nutrition during recovery.",
+          nonPharm: "Perform thorough delousing of clothes/bedding/patient (for louse-borne typhus) and improve hygiene."
+        },
+        id_8_8_relapsing_fever: {
+          diagnosis: `Specific Diagnosis (STG 8.8 • Pages 373–375): Relapsing Fever — ${symLead} (${chosenDetails || "Blood Smear & Jarisch-Herxheimer Monitoring"}) (${durLabel})`,
+          clues: "Abrupt high fever, rigors, headache, myalgia, hepatosplenomegaly, relapsing pattern, Borrelia on smear, and Jarisch-Herxheimer risk.",
+          rationale: "Administer anti-Borrelia therapy per STG, monitor closely for Jarisch-Herxheimer reaction in the first hours, and delouse if louse-borne.",
+          firstLine: [`Doxycycline (single dose or short course per STG for ${wt}) or Erythromycin / Procaine Penicillin per STG • Route: PO/IM • Duration: Per STG relapsing fever regimen.`],
+          secondLine: [`IV fluids, antipyretics, and close hemodynamic monitoring during Jarisch-Herxheimer reaction or severe illness • Route: IV/PO • Duration: Acute management.`],
+          surgical: "No routine surgery.",
+          nutrition: "Ensure oral/IV hydration and light nutrition as tolerated.",
+          nonPharm: "Monitor BP, PR, RR, and Temp closely in the first 4–24 hours after treatment, and delouse clothes/contacts if louse-borne."
+        },
+        id_8_9_viral_febrile: {
+          diagnosis: `Specific Diagnosis (STG 8.9 • Pages 376–387): Viral Febrile Illnesses — ${symLead} (${chosenDetails || "Rash, Arboviral/Exanthem & Danger-Sign Check"}) (${durLabel})`,
+          clues: "Acute fever with rash/exanthem, arthralgia/myalgia, mucosal signs, and danger signs.",
+          rationale: "Provide supportive hydration and fever/pain control (avoiding aspirin/NSAIDs when bleeding/dengue risk is possible) and isolate contagious cases.",
+          firstLine: [`Paracetamol (for ${wt}) + oral/IV fluids + targeted supportive/isolation care • Route: PO/IV • Duration: Until symptom resolution / protocol duration.`],
+          secondLine: [`Inpatient/ICU supportive therapy if hemorrhagic, severe, or complicated course occurs • Route: IV/PO • Duration: Per complication.`],
+          surgical: "No routine surgery unless a complication requires intervention.",
+          nutrition: "Maintain hydration (ORS/fluids) and easily digestible nutritious food.",
+          nonPharm: "Avoid NSAIDs/aspirin if hemorrhagic/dengue risk exists, practice infection control/isolation, and watch for danger signs."
+        },
+        id_8_10_pulmonary_inf: {
+          diagnosis: `Specific Diagnosis (STG 8.10 • Pages 388–406): Pulmonary Infections — ${symLead} (${chosenDetails || "RR, SpO2, CXR & Sputum Evaluation"}) (${durLabel})`,
+          clues: "Cough, fever, sputum, pleuritic chest pain, tachypnea/dyspnea, hypoxia (SpO2), and CXR findings.",
+          rationale: "Give oxygen if hypoxic, start prompt empiric antibiotics covering respiratory pathogens, and drain pleural/lung collections when indicated.",
+          firstLine: [`Outpatient/Mild: Amoxicillin or Amoxicillin-Clavulanate or Doxycycline/Macrolide (for ${wt}). Inpatient/Severe: Ceftriaxone or Ampicillin + Azithromycin/Doxycycline + Oxygen if SpO2 <90% • Route: PO/IV/Inhalation • Duration: 5–7+ days per severity.`],
+          secondLine: [`Escalated IV antimicrobials per culture/severity + thoracentesis/chest tube drainage for significant pleural effusion/empyema or lung abscess • Route: IV / Procedural • Duration: Per response.`],
+          surgical: "Obtain thoracic/general surgery consultation for empyema, complicated effusion, or large lung abscess requiring drainage.",
+          nutrition: "Maintain hydration and high-protein, high-calorie meals as tolerated.",
+          nonPharm: "Monitor RR, SpO2, PR, BP, and Temp, encourage deep breathing, and avoid smoking."
+        },
+        id_8_11_meningitis: {
+          diagnosis: `Specific Diagnosis (STG 8.11 • Pages 407–413): Acute Bacterial Meningitis — ${symLead} (${chosenDetails || "Neurologic Exam, LP/CSF & Sepsis Screen"}) (${durLabel})`,
+          clues: "Fever, severe headache, neck stiffness, altered mental status, photophobia, seizures, or petechial/purpuric rash.",
+          rationale: "Start empirical IV antibiotics immediately without delaying treatment, stabilize ABCs, and perform LP when safe.",
+          firstLine: [`Ceftriaxone (high-dose IV for ${wt}) ± Ampicillin/Vancomycin + Dexamethasone IV (when indicated before/with first antibiotic dose) • Route: IV • Duration: 7–14+ days per pathogen.`],
+          secondLine: [`Pathogen-directed IV antibiotic adjustment + ICU/seizure/ICP management if unresponsive or complicated • Route: IV • Duration: Per confirmed organism.`],
+          surgical: "Obtain neurosurgical review if hydrocephalus, brain abscess, subdural empyema, or cranial trauma/CSF leak is suspected.",
+          nutrition: "Keep NPO initially if altered consciousness/seizures; provide IV fluids or enteral/oral nutrition once safe.",
+          nonPharm: "Monitor GCS, pupils, seizures, BP, PR, RR, SpO2, Temp, and fluid balance continuously."
+        },
+        id_8_12_diarrheal: {
+          diagnosis: `Specific Diagnosis (STG 8.12 • Pages 414–423): Infectious Diarrheal Disease — ${symLead} (${chosenDetails || "Dehydration Plan A/B/C, Stool & Dysentery Screen"}) (${durLabel})`,
+          clues: "Acute watery vs bloody/mucoid diarrhea (dysentery), vomiting, dehydration severity (Plan A/B/C), and cholera/parasitic clues.",
+          rationale: "Prioritize rehydration (Plan A/B ORS, Plan C IV fluids), give Zinc in children, and give antibiotics only when indicated.",
+          firstLine: [`Rehydration: Low-osmolarity ORS (Plan A/B) or Ringer's Lactate / Normal Saline IV (Plan C for ${wt}) + Zinc (children) + Ciprofloxacin or Azithromycin (dysentery) or Doxycycline/Azithromycin (cholera per STG) • Route: PO/IV • Duration: Rehydration until corrected; antibiotics 3–5 days when indicated.`],
+          secondLine: [`Alternative antibiotic per stool/susceptibility or prolonged/severe dehydration & electrolyte correction • Route: PO/IV • Duration: Per STG.`],
+          surgical: "Evaluate for surgical/acute abdomen conditions if severe abdominal pain, guarding, or obstruction is suspected.",
+          nutrition: "Continue breastfeeding/feeding without interruption during and after diarrhea; offer frequent small meals and extra fluids.",
+          nonPharm: "Assess hydration repeatedly, enforce handwashing and safe water/sanitation, and avoid antimotility drugs in dysentery/children."
+        },
+        id_8_13_osteomyelitis: {
+          diagnosis: `Specific Diagnosis (STG 8.13 • Pages 424–426): Pyogenic Osteomyelitis — ${symLead} (${chosenDetails || "Bone Pain/Tenderness, Imaging & Culture"}) (${durLabel})`,
+          clues: "Localized bone pain, tenderness, warmth, swelling, fever, refusal to bear weight, and imaging/labs.",
+          rationale: "Start prompt empiric IV antibiotics and evaluate for surgical drainage/debridement.",
+          firstLine: [`Cloxacillin or Cefazolin or Ceftriaxone (for ${wt}) + analgesia & limb rest/splinting • Route: IV initially, then PO step-down • Duration: Typically 3–6 weeks total.`],
+          secondLine: [`Vancomycin or Clindamycin (if MRSA/penicillin allergy/severe) or culture-guided therapy • Route: IV/PO • Duration: Per specialist/clinical response.`],
+          surgical: "Refer to orthopedic surgery urgently if abscess, necrotic bone, compartment signs, or antibiotic failure occurs.",
+          nutrition: "Provide high-protein, calcium/vitamin D-rich balanced diet and adequate hydration.",
+          nonPharm: "Immobilize/elevate affected limb gently and monitor neurovascular status and fever/pain."
+        },
+        id_8_14_septic_arthritis: {
+          diagnosis: `Specific Diagnosis (STG 8.14 • Pages 427–429): Septic Arthritis — ${symLead} (${chosenDetails || "Joint Exam, Arthrocentesis & Urgent Drainage"}) (${durLabel})`,
+          clues: "Acute hot, swollen, erythematous, severely painful joint with restricted movement, fever, and aspirate/blood labs.",
+          rationale: "Start IV antibiotics immediately AND arrange urgent joint decompression/drainage to prevent cartilage destruction.",
+          firstLine: [`Ceftriaxone or Cloxacillin / Cefazolin (high-dose IV for ${wt}) + analgesia & urgent joint drainage • Route: IV & Joint aspiration/drainage • Duration: Parenteral then PO step-down for 2–4 weeks.`],
+          secondLine: [`Vancomycin or culture-directed antibiotics + repeated joint aspiration or surgical washout if pus re-accumulates • Route: IV / Surgical • Duration: Per orthopedic & microbiologic response.`],
+          surgical: "Urgent orthopedic surgery for joint drainage/washout when indicated.",
+          nutrition: "Maintain hydration and balanced protein/calorie intake during recovery.",
+          nonPharm: "Keep affected joint at rest initially, followed by gentle guided physiotherapy once controlled."
+        },
+        id_8_15_neutropenic_fever: {
+          diagnosis: `Specific Diagnosis (STG 8.15 • Pages 430–433): Neutropenic Fever — ${symLead} (${chosenDetails || "ANC/CBC, Fever & Sepsis Screen"}) (${durLabel})`,
+          clues: "Fever in neutropenia (ANC <500 cells/µL) or recent chemotherapy/immunosuppression.",
+          rationale: "Perform urgent evaluation/cultures and administer empirical antipseudomonal IV antibiotic therapy promptly.",
+          firstLine: [`Ceftazidime or Cefepime or Piperacillin-Tazobactam (IV for ${wt}) after obtaining blood cultures • Route: IV • Duration: Until afebrile & neutrophil recovery per protocol.`],
+          secondLine: [`Add Vancomycin or escalate/add antifungal therapy if indicated • Route: IV • Duration: Per infectious/oncology protocol.`],
+          surgical: "Evaluate infected catheters, perianal/soft-tissue abscesses, or necrotizing infections with surgery/specialist care.",
+          nutrition: "Provide safe cooked food, oral care for mucositis, and hydration as tolerated.",
+          nonPharm: "Enforce strict hand hygiene/infection control, avoid rectal thermometers/enemas/IM injections, and monitor vitals and ANC."
+        },
+        id_8_16_sepsis: {
+          diagnosis: `Specific Diagnosis (STG 8.16 • Pages 434–438): Sepsis and Septic Shock — ${symLead} (${chosenDetails || "BP/MAP, Lactate/Perfusion & Source Check"}) (${durLabel})`,
+          clues: "Suspected/confirmed infection with acute organ dysfunction (confusion, tachypnea/hypoxia, oliguria, hypotension, cold skin).",
+          rationale: "Give oxygen, draw blood cultures without delaying antibiotics, give broad-spectrum IV antibiotics promptly, give IV crystalloid boluses, and start vasopressors if needed.",
+          firstLine: [`IV crystalloid bolus (0.9% NaCl or Ringer's Lactate for ${wt}) + broad-spectrum IV antimicrobial (e.g., Ceftriaxone or Piperacillin-Tazobactam/Meropenem) + Oxygen • Route: IV/Inhalation • Duration: Immediate resuscitation & 7–14 days antimicrobial.`],
+          secondLine: [`Norepinephrine IV infusion (for septic shock refractory to initial fluids to maintain MAP ≥65 mmHg) + ICU/source-control support • Route: IV • Duration: Until shock reversed & organ perfusion stable.`],
+          surgical: "Perform urgent surgical/procedural source control as soon as feasible.",
+          nutrition: "Keep NPO initially during shock; initiate enteral/oral feeding once stabilized.",
+          nonPharm: "Monitor BP/MAP, PR, RR, SpO2, Temp, mental status, and hourly urine output continuously."
+        },
+        id_8_17_uti: {
+          diagnosis: `Specific Diagnosis (STG 8.17 • Pages 439–444): Urinary Tract Infection — ${symLead} (${chosenDetails || "Dysuria/Flank Pain, Urinalysis & Pregnancy Check"}) (${durLabel})`,
+          clues: "Dysuria, frequency, urgency, suprapubic pain vs fever, flank pain, nausea/vomiting, urinalysis, and pregnancy status.",
+          rationale: "Distinguish uncomplicated cystitis from pyelonephritis/complicated UTI/pregnancy, start targeted oral or IV antibiotics per STG, and encourage hydration.",
+          firstLine: [`Uncomplicated Cystitis: Nitrofurantoin or Trimethoprim-Sulfamethoxazole or Ciprofloxacin/Amoxicillin-Clavulanate (for ${wt}). Pyelonephritis/Severe: Ceftriaxone IV or Ciprofloxacin PO/IV • Route: PO/IV • Duration: 3–7 days cystitis; 7–14 days pyelonephritis.`],
+          secondLine: [`Culture-guided oral/IV antibiotics or inpatient IV therapy if vomiting, sepsis, or obstruction occurs • Route: PO/IV • Duration: Per STG/culture.`],
+          surgical: "Obtain urologic/surgical evaluation if urinary tract obstruction, renal/perinephric abscess, or stones are suspected.",
+          nutrition: "Encourage adequate oral fluid intake unless fluid-restricted.",
+          nonPharm: "Do not delay voiding, maintain hygiene, and complete the full antibiotic course."
+        },
+        id_8_18_helminths: {
+          diagnosis: `Specific Diagnosis (STG 8.18 • Pages 445–447): Intestinal Helminthic Infestations — ${symLead} (${chosenDetails || "Stool Microscopy & Worm/Anemia Screen"}) (${durLabel})`,
+          clues: "Abdominal discomfort, diarrhea/constipation, perianal itching, anemia, passage of worms, or stool microscopy.",
+          rationale: "Administer appropriate anthelmintic therapy per STG/worm species, treat anemia/nutrition deficits, and prevent reinfection.",
+          firstLine: [`Albendazole (400 mg PO single dose in ≥2 yrs/adults or weight-based per STG) or Mebendazole (500 mg PO single dose or 100 mg BID x 3 days) or Praziquantel as indicated • Route: PO • Duration: Single dose or 1–3 days per parasite.`],
+          secondLine: [`Repeat dose or specific agent per STG + oral iron/folate if iron-deficiency anemia present • Route: PO • Duration: Per parasite/STG.`],
+          surgical: "Obtain surgical evaluation if heavy worm burden causes intestinal or biliary blockage.",
+          nutrition: "Provide balanced iron/protein-rich meals and safe food/water hygiene.",
+          nonPharm: "Wear footwear, wash hands with soap, use sanitary latrines, and wash vegetables/fruits thoroughly."
+        },
+        id_8_19_brucellosis: {
+          diagnosis: `Specific Diagnosis (STG 8.19 • Pages 448–451): Brucellosis — ${symLead} (${chosenDetails || "Fever/Sweats/Arthralgia & Animal/Dairy Exposure"}) (${durLabel})`,
+          clues: "Undulating/prolonged fever, drenching sweats, arthralgia/back pain, hepatosplenomegaly, unpasteurized dairy or livestock exposure.",
+          rationale: "Use combination antibiotic therapy for a full multi-week course to prevent relapse.",
+          firstLine: [`Doxycycline (100 mg PO every 12h adults or per STG for ${wt}) + Rifampicin (600–900 mg PO once daily adults or weight-based) • Route: PO • Duration: 6 weeks.`],
+          secondLine: [`Doxycycline + Streptomycin or Gentamicin, or specialist regimen for focal/complicated disease • Route: PO + IM/IV • Duration: Per focal involvement & STG.`],
+          surgical: "Refer to surgery if focal abscess/complication occurs.",
+          nutrition: "Maintain good nutrition and hydration; strictly avoid unpasteurized milk and raw dairy products.",
+          nonPharm: "Boil/pasteurize milk and dairy products, wear protective gear with livestock, and complete the 6-week regimen."
+        },
+        id_8_20_anthrax: {
+          diagnosis: `Specific Diagnosis (STG 8.20 • Pages 452–454): Anthrax — ${symLead} (${chosenDetails || "Painless Eschar/Edema & Livestock Exposure"}) (${durLabel})`,
+          clues: "Painless papule/vesicle progressing to blackened eschar with edema (cutaneous), GI symptoms, or respiratory distress, with sick/dead animal contact.",
+          rationale: "Initiate prompt effective antibiotics per STG/severity, avoid cutting/manipulating eschar, and manage complications urgently.",
+          firstLine: [`Ciprofloxacin or Doxycycline (for ${wt} per STG/severity) • Route: PO/IV • Duration: Per STG/protocol.`],
+          secondLine: [`Combination IV antimicrobial therapy + ICU/respiratory/hemodynamic support for systemic or severe disease • Route: IV • Duration: Per severe disease protocol.`],
+          surgical: "Do NOT excise or debride uncomplicated cutaneous anthrax eschar; obtain surgical/ICU care only for severe complications.",
+          nutrition: "Support hydration and nutrition as tolerated.",
+          nonPharm: "Do not slaughter or eat sick/dead animals, report suspected cases to public health authorities, and practice infection control."
+        },
+        id_8_21_leishmaniasis: {
+          diagnosis: `Specific Diagnosis (STG 8.21 • Pages 455–463): Leishmaniasis (Visceral / Cutaneous / PKDL) — ${symLead} (${chosenDetails || "Parasitology/rK39 & Endemic Exposure"}) (${durLabel})`,
+          clues: "Prolonged fever, splenomegaly, hepatomegaly, pancytopenia, weight loss (Visceral) OR chronic papular/nodular/ulcerated skin lesion/PKDL (Cutaneous).",
+          rationale: "Confirm/stage disease per STG/national guidelines, administer anti-leishmanial therapy, and manage anemia/infections/toxicity.",
+          firstLine: [`Visceral (VL): Anti-leishmanial regimen per Ethiopian STG/national protocol (Liposomal Amphotericin B or Sodium Stibogluconate ± Paromomycin for ${wt}) + supportive care. Cutaneous (CL): Local/intralesional or targeted therapy per STG/protocol • Route: IV/IM/Intralesional/PO • Duration: Per national VL/CL protocol.`],
+          secondLine: [`Rescue/alternative anti-leishmanial therapy, blood transfusion if severe anemia/bleeding, or antibiotics for secondary infection • Route: IV/IM/PO • Duration: Per specialist/national protocol.`],
+          surgical: "Obtain specialist/surgical input only for diagnostic tissue sampling or secondary complication care.",
+          nutrition: "Provide high-protein, high-calorie meals, micronutrient/iron support, and adequate fluids.",
+          nonPharm: "Monitor Temp, CBC/Hb, spleen size, and drug toxicity; use insecticide-treated bed nets and vector control."
+        },
+        id_8_22_schistosomiasis: {
+          diagnosis: `Specific Diagnosis (STG 8.22 • Pages 464–465): Schistosomiasis — ${symLead} (${chosenDetails || "Water Exposure, Stool/Urine Ova & Portal/Urinary Check"}) (${durLabel})`,
+          clues: "Freshwater contact, abdominal pain/diarrhea/bloody stool/hepatosplenomegaly OR terminal hematuria/dysuria, and stool/urine microscopy.",
+          rationale: "Treat with Praziquantel per STG weight-based dosing and manage portal or urinary complications if present.",
+          firstLine: [`Praziquantel (40 mg/kg PO single dose or divided dose per STG for ${wt}) • Route: PO • Duration: Per STG schistosomiasis protocol.`],
+          secondLine: [`Repeat Praziquantel if indicated + targeted management of portal hypertension, anemia, or urinary complications • Route: PO/IV • Duration: Per complication.`],
+          surgical: "Refer to surgery/urology if urinary stricture/hydronephrosis or severe portal complications require intervention.",
+          nutrition: "Maintain balanced nutrition, iron support if anemic, and safe water supply.",
+          nonPharm: "Avoid wading/bathing/washing in snail-infested freshwater sources and improve sanitation."
+        },
+        id_8_23_filariasis: {
+          diagnosis: `Specific Diagnosis (STG 8.23 • Pages 466–469): Lymphatic Filariasis — ${symLead} (${chosenDetails || "Lymphedema/Hydrocele Staging & Adenolymphangitis Check"}) (${durLabel})`,
+          clues: "Chronic lymphedema, hydrocele, recurrent acute dermatolymphangioadenitis (ADLA), and endemic/filarial testing.",
+          rationale: "Manage acute ADLA episodes promptly with antibiotics/analgesics/rest and prevent progression through limb hygiene and national LF protocols.",
+          firstLine: [`Acute ADLA: Amoxicillin or Penicillin V or Doxycycline (for ${wt}) + Paracetamol & limb elevation. Chronic/MDA per national LF protocol: Albendazole + Ivermectin/DEC • Route: PO • Duration: 7–10 days ADLA; per national LF protocol.`],
+          secondLine: [`IV antibiotics/supportive care if severe cellulitis/sepsis occurs during ADLA, plus specialist evaluation for hydrocele • Route: IV/PO • Duration: Per severity.`],
+          surgical: "Refer to general/urologic surgery for hydrocelectomy when symptomatic hydrocele is present and cleared.",
+          nutrition: "Maintain hydration and healthy nutrition.",
+          nonPharm: "Perform daily limb washing with soap and clean water, dry carefully, elevate limb, wear footwear, and exercise gently."
+        },
+        id_8_24_onchocerciasis: {
+          diagnosis: `Specific Diagnosis (STG 8.24 • Pages 470–472): Onchocerciasis — ${symLead} (${chosenDetails || "Pruritic Rash/Nodules, Eye Exam & Endemic History"}) (${durLabel})`,
+          clues: "Chronic pruritus, skin changes, subcutaneous nodules, or visual/ocular lesions in blackfly-endemic areas.",
+          rationale: "Treat with Ivermectin per STG/national guidelines, relieve itching, and refer for ophthalmologic care if eye involvement is present.",
+          firstLine: [`Ivermectin (150 mcg/kg PO single dose for ${wt} per national/STG protocol) + antipruritic/skin care • Route: PO • Duration: Per national onchocerciasis schedule.`],
+          secondLine: [`Ophthalmology referral for ocular involvement or specialist regimen where indicated • Route: PO / Ophthalmic • Duration: Per specialist/protocol.`],
+          surgical: "Nodulectomy only if indicated; refer to ophthalmology for ocular complications.",
+          nutrition: "Maintain balanced nutrition and adequate hydration.",
+          nonPharm: "Avoid scratching secondary skin lesions, monitor vision closely, and follow national Ivermectin schedules."
+        },
+        id_8_25_rabies: {
+          diagnosis: `Specific Diagnosis (STG 8.25 • Pages 473–476): Rabies / Animal Bite Post-Exposure Evaluation — ${symLead} (${chosenDetails || "Wound Category I/II/III, Bite History & Neurologic Check"}) (${durLabel})`,
+          clues: "Dog/animal bite, scratch, or saliva contact on broken skin/mucosa, OR agitation, hydrophobia, aerophobia, or neurologic signs.",
+          rationale: "Perform immediate thorough wound washing for ≥15 minutes, give Rabies Vaccine PEP and RIG per STG/WHO, plus tetanus/antibiotic prophylaxis as needed.",
+          firstLine: [`Immediate wound washing (≥15 min soap & water + antiseptic) + Rabies Vaccine PEP (IM/ID for ${wt} per STG/WHO) + RIG (Category III) + Tetanus & wound antibiotic prophylaxis if indicated • Route: Wound/IM/ID/PO • Duration: Full PEP vaccine series.`],
+          secondLine: [`If clinical rabies encephalopathy has developed: quiet low-stimulus isolation and comfort/palliative care • Route: IV/SC/PO • Duration: Palliative comfort care.`],
+          surgical: "Irrigate and debride devitalized tissue gently; avoid tight primary suturing of fresh bite wounds unless necessary after RIG.",
+          nutrition: "Provide fluids/nutrition as safe while awake/able; avoid oral intake if dysphagia/hydrophobia is present.",
+          nonPharm: "Trace/observe animal if safe, complete every PEP dose on schedule, and wear PPE when caring for suspected clinical rabies."
+        },
+        id_8_26_tetanus: {
+          diagnosis: `Specific Diagnosis (STG 8.26 • Pages 477–480): Tetanus — ${symLead} (${chosenDetails || "Trismus/Spasms, Airway/Autonomic Status & Wound/Vaccination"}) (${durLabel})`,
+          clues: "Trismus (lockjaw), risus sardonicus, dysphagia, neck/back stiffness, muscle spasms/opisthotonos, or contaminated/unimmunized wound.",
+          rationale: "Manage in a quiet low-stimulus setting with airway protection ready, neutralize toxin with TIG/ATS, control spasms, treat infection, debride wounds, and immunize.",
+          firstLine: [`Tetanus Immune Globulin (TIG) or ATS + Diazepam (for spasms) + Metronidazole (500 mg IV/PO every 8h adults or weight-based for ${wt}) + Tetanus toxoid vaccine at separate site • Route: IM/IV/PO • Duration: Acute spasm/toxin control & 7–10 days Metronidazole.`],
+          secondLine: [`Airway/ventilatory support or ICU control for severe/refractory spasms or autonomic instability • Route: IV / Endotracheal • Duration: Until spasms subside.`],
+          surgical: "Perform thorough surgical wound debridement/cleaning after initial spasm control and TIG/sedation coverage.",
+          nutrition: "Keep NPO during active trismus/spasms; provide enteral tube feeding or IV fluids once safe.",
+          nonPharm: "Keep patient in a quiet, dimly lit room minimizing triggers, monitor airway/vitals/spasms continuously, and immunize fully after recovery."
+        },
+        id_8_27_tb: {
+          diagnosis: `Specific Diagnosis (STG 8.27 • Pages 481–499): Tuberculosis — ${symLead} (${chosenDetails || "Cough ≥2w/Fever/Night Sweats/Weight Loss, GeneXpert/AFB & CXR"}) (${durLabel})`,
+          clues: "Cough (especially ≥2 weeks), fever, night sweats, weight loss, hemoptysis, or extrapulmonary signs, plus GeneXpert/AFB/CXR.",
+          rationale: "Confirm diagnosis and drug susceptibility per national TB guidelines, initiate first-line anti-TB therapy, screen contacts/HIV, and monitor adherence/toxicity.",
+          firstLine: [`First-Line Anti-TB Regimen per Ethiopian National TB Guidelines (weight-banded RHZE for ${wt} in intensive phase, then RH) + Pyridoxine as indicated • Route: PO • Duration: 6 months standard drug-susceptible TB.`],
+          secondLine: [`Drug-resistant TB regimen per national DR-TB guidance, corticosteroid adjunct where indicated, or specialist care • Route: PO/IV • Duration: Per national DR-TB protocol.`],
+          surgical: "Refer to surgery/orthopedics/neurosurgery if spinal TB with cord compression, empyema/abscess, or biopsy is needed.",
+          nutrition: "Provide high-protein, high-calorie meals, adequate fluids, and nutritional support.",
+          nonPharm: "Practice cough hygiene/ventilation/infection control, screen contacts and test for HIV, support adherence, and monitor toxicity."
+        },
+        id_8_28_leprosy: {
+          diagnosis: `Specific Diagnosis (STG 8.28 • Page 500): Leprosy — ${symLead} (${chosenDetails || "Hypopigmented/Anesthetic Skin Patches, Nerve Thickening & Smear"}) (${durLabel})`,
+          clues: "Hypopigmented or erythematous skin patches with sensory loss, thickened peripheral nerves, or slit-skin smear.",
+          rationale: "Classify as PB or MB per national/STG leprosy guidelines, initiate WHO MDT, assess nerve function regularly, and treat lepra reactions promptly.",
+          firstLine: [`WHO Multidrug Therapy (MDT) per national leprosy guidelines for ${wt}: MB or PB regimen • Route: PO • Duration: 6–12 months per national leprosy protocol.`],
+          secondLine: [`Prednisolone (tapered course for acute neuritis or Type 1/Type 2 lepra reactions) or specialist reaction management • Route: PO • Duration: Per reaction severity.`],
+          surgical: "Refer for reconstructive/orthopedic/ophthalmic care if chronic ulcers, lagophthalmos, contractures, or nerve complications develop.",
+          nutrition: "Maintain balanced nutrition and adequate hydration.",
+          nonPharm: "Perform regular nerve function checks, inspect hands/feet daily, wear protective footwear, use eye care if needed, and reduce stigma."
+        }
+      };
+
+      return plans[driver] || null;
+    }
+
+    function generateCharacterizingSymptoms(ccText, wardKey, vitals) {
+      const c = (ccText || "").toLowerCase();
+      const generated = [];
+
+      if (isPediatricContext(c, wardKey, state.demographics)) {
+        generated.push(...wardGuides.pediatrics.symptoms);
+      }
+      if (wardKey === "sti" || c.includes("urethral") || c.includes("genital") || c.includes("vaginal") || c.includes("syphilis") || c.includes("bubo") || c.includes("balanitis") || c.includes("scrotal") || c.includes("wart") || hasWord(c, "sti") || hasWord(c, "pid")) {
+        generated.push(...wardGuides.sti.symptoms);
+      }
+      if (wardKey === "dermatology" || c.includes("skin") || c.includes("acne") || c.includes("tinea") || c.includes("fungal") || c.includes("scabies") || c.includes("eczema") || c.includes("psoriasis") || c.includes("vitiligo") || c.includes("zoster") || c.includes("impetigo") || c.includes("cellulitis") || c.includes("drug reaction") || hasWord(c, "sjs") || c.includes("itch")) {
+        generated.push(...wardGuides.dermatology.symptoms);
+      }
+      if (isLeishmaniasisCase(c)) {
+        generated.push(
+          "Prolonged fever / splenomegaly / hepatomegaly / pancytopenia / weight loss (Visceral Leishmaniasis / Kala-azar)",
+          "Chronic papular, nodular, or ulcerated skin lesion / PKDL (Cutaneous Leishmaniasis)"
+        );
+      }
+      if (c.includes("malaria") || c.includes("fever") || c.includes("typhoid") || c.includes("typhus") || c.includes("relapsing") || c.includes("brucell") || c.includes("anthrax") || c.includes("viral febrile")) {
+        generated.push(
+          "Fever / chills / rigors / sweating / headache / myalgia",
+          "Rash / eschar / drenching sweats / arthralgia / splenomegaly or hepatomegaly"
+        );
+      }
+      if (c.includes("meningit") || c.includes("neck stiff")) {
+        generated.push("Fever / severe headache / neck stiffness / photophobia / altered consciousness / seizures");
+      }
+      if (c.includes("diarr") || c.includes("dysenter") || c.includes("cholera") || c.includes("helminth") || c.includes("schistosom")) {
+        generated.push("Watery or bloody/mucoid diarrhea / abdominal cramps / tenesmus / dehydration", "Passage of worms / hematuria / perianal itching");
+      }
+      if (c.includes("pneumonia") || c.includes("pulmonary") || hasWord(c, "tb") || c.includes("tuberculosis")) {
+        generated.push("Cough / sputum / fever / pleuritic chest pain / tachypnea / dyspnea", "Chronic cough ≥2 weeks / night sweats / weight loss / hemoptysis");
+      }
+      if (c.includes("sepsis") || c.includes("neutropenic")) {
+        generated.push("Fever or hypothermia / chills / rigors / hypotension / tachycardia / tachypnea / confusion");
+      }
+      if (c.includes("osteomyelit") || c.includes("septic arthritis")) {
+        generated.push("Bone pain / localized tenderness / fever", "Hot, swollen, erythematous, painful joint with restricted movement");
+      }
+      if (c.includes("rabies") || c.includes("tetanus") || c.includes("bite")) {
+        generated.push("Animal bite / scratch / wound exposure", "Trismus / muscle spasms / neck or back stiffness / hydrophobia or agitation");
+      }
+      if (hasWord(c, "uti") || c.includes("urinary") || c.includes("dysuria")) {
+        generated.push("Dysuria / frequency / urgency / suprapubic pain", "Fever / flank pain / nausea or vomiting");
+      }
+      if (hasWord(c, "hiv") || hasWord(c, "aids")) {
+        generated.push("Weight loss / chronic fever or diarrhea / cough / lymphadenopathy / oral candidiasis");
+      }
+      if (c.includes("filariasis") || c.includes("onchocerc") || c.includes("leprosy")) {
+        generated.push("Chronic lymphedema / hydrocele / acute swollen limb", "Pruritic skin / nodules / hypopigmented anesthetic skin patch or thickened nerve");
+      }
+
+      const wardSyms = (wardGuides[wardKey] || wardGuides.medical).symptoms;
+      wardSyms.forEach(s => {
+        if (!generated.includes(s)) generated.push(s);
+      });
+      return generated.slice(0, 14);
+    }
+
+    function generateRelevantInvestigations(ccText, wardKey, symArr) {
+      const combined = `${ccText} ${symArr.join(" ")}`.toLowerCase();
+      const neededIds = [];
+      const addId = id => {
+        if (!neededIds.includes(id)) neededIds.push(id);
+      };
+
+      if (wardKey === "sti" || combined.includes("urethral") || combined.includes("vaginal") || combined.includes("genital") || combined.includes("syphilis") || combined.includes("bubo") || combined.includes("balanitis") || combined.includes("scrotal") || hasWord(combined, "pid") || hasWord(combined, "sti")) {
+        addId("rvs");
+        addId("sti_swab");
+        addId("urinalysis");
+        if (combined.includes("scrotal")) addId("surg_imaging");
+        if (combined.includes("lower abdominal") || hasWord(combined, "pid")) addId("ob_ultrasound");
+      }
+      if (wardKey === "dermatology" || combined.includes("skin") || combined.includes("fungal") || combined.includes("tinea") || combined.includes("scabies") || combined.includes("impetigo") || combined.includes("cellulitis") || combined.includes("vitiligo") || combined.includes("drug reaction") || hasWord(combined, "sjs")) {
+        addId("skin_micro");
+        addId("cbc");
+        addId("rbg");
+        if (combined.includes("zoster") || combined.includes("drug reaction")) addId("rvs");
+      }
+      if (isPediatricContext(combined, wardKey, state.demographics)) {
+        addId("cbc");
+        addId("rbg");
+        addId("malaria");
+        addId("urinalysis");
+        if (combined.includes("neonat") || combined.includes("jaundice")) addId("bilirubin");
+        if (combined.includes("pneumonia") || combined.includes("respiratory") || combined.includes("heart") || combined.includes("cardio")) addId("cxr");
+        if (combined.includes("renal") || combined.includes("nephrotic") || combined.includes("nephrit")) addId("renal_rft");
+        if (combined.includes("seizure") || combined.includes("epilep")) addId("brain_ct");
+        if (combined.includes("endocrin") || combined.includes("thyroid")) addId("thyroid_tsh");
+        if (combined.includes("diarr") || combined.includes("malnutrit") || hasWord(combined, "sam")) addId("stool");
+      }
+      if (isLeishmaniasisCase(combined)) {
+        addId("cbc");
+        addId("surg_imaging");
+        addId("malaria");
+        addId("rvs");
+      }
+      if (combined.includes("malaria") || combined.includes("fever") || hasWord(combined, "afi") || combined.includes("typhoid") || combined.includes("typhus") || combined.includes("relapsing") || combined.includes("brucell") || combined.includes("viral febrile")) {
+        addId("malaria");
+        addId("cbc");
+        addId("rbg");
+        addId("urinalysis");
+      }
+      if (combined.includes("pneumonia") || combined.includes("pulmonary") || hasWord(combined, "tb") || combined.includes("tuberculosis")) {
+        addId("cxr");
+        addId("sputum_tb");
+        addId("cbc");
+        addId("rvs");
+      }
+      if (combined.includes("meningit") || combined.includes("sepsis") || combined.includes("neutropenic")) {
+        addId("cbc");
+        addId("rbg");
+        addId("renal_rft");
+        addId("urinalysis");
+      }
+      if (combined.includes("diarr") || combined.includes("dysenter") || combined.includes("cholera") || combined.includes("helminth") || combined.includes("schistosom")) {
+        addId("stool");
+        addId("cbc");
+        addId("rbg");
+      }
+      if (hasWord(combined, "uti") || combined.includes("urinary") || combined.includes("dysuria")) {
+        addId("urinalysis");
+        addId("renal_rft");
+        addId("cbc");
+      }
+      if (combined.includes("osteomyelit") || combined.includes("septic arthritis") || combined.includes("filariasis")) {
+        addId("cbc");
+        addId("surg_imaging");
+      }
+      if (hasWord(combined, "hiv") || hasWord(combined, "aids")) {
+        addId("rvs");
+        addId("cbc");
+        addId("sputum_tb");
+      }
+
+      if (!neededIds.length) {
+        addId("cbc");
+        addId("rbg");
+        addId("urinalysis");
+      }
+
+      state.extraInvIds.forEach(id => addId(id));
+      return ALL_SINGLE_INVESTIGATIONS.filter(inv => neededIds.includes(inv.id));
+    }
+
+    function buildSafetyAlerts(vitals, demo, text) {
+      const alerts = [];
+      const bp = parseBP(vitals?.bp || "");
+      const pr = parseNum(vitals?.pr || "");
+      const rr = parseNum(vitals?.rr || "");
+      const temp = parseNum(vitals?.temp || "");
+      const spo2 = parseNum(vitals?.spo2 || "");
+
+      if (text.includes("stevens-johnson") || hasWord(text, "sjs") || hasWord(text, "ten") || text.includes("toxic epidermal")) {
+        alerts.push("SJS / TEN EMERGENCY ALERT: Stop ALL suspected culprit drugs immediately! Initiate inpatient fluid/electrolyte, sterile wound, eye/oral mucosa, and sepsis-prevention care.");
+      }
+      if (text.includes("scrotal swelling") || text.includes("torsion")) {
+        alerts.push("ACUTE SCROTUM ALERT: Rule out testicular torsion (<6h surgical emergency) before treating for infectious epididymo-orchitis.");
+      }
+      if (text.includes("lower abdominal pain") || hasWord(text, "pid")) {
+        alerts.push("LOWER ABDOMINAL PAIN / PID ALERT: Exclude ectopic pregnancy and acute surgical abdomen immediately.");
+      }
+      if (text.includes("neonat") || hasWord(text, "sam") || text.includes("kwashiorkor")) {
+        alerts.push("PEDIATRIC / NEONATAL DANGER ALERT: Check RBG (hypoglycemia), temperature (hypothermia), airway/SpO2, and use ReSoMal (NOT standard ORS) in non-cholera SAM.");
+      }
+      if (isLeishmaniasisCase(text)) {
+        alerts.push("LEISHMANIASIS ALERT: Screen for fever, splenomegaly, severe anemia/pancytopenia, bleeding, secondary infection, or HIV co-infection, and confirm per STG/national guidelines.");
+      }
+      if (text.includes("sepsis") || text.includes("septic shock") || text.includes("neutropenic") || text.includes("meningit")) {
+        alerts.push("URGENT INFECTION / SEPSIS / CNS ALERT: Stabilize ABCs, oxygen, perfusion, and RBG immediately and start prompt empirical IV antimicrobials per STG.");
+      }
+      if (text.includes("rabies") || text.includes("tetanus")) {
+        alerts.push("RABIES / TETANUS ALERT: Perform immediate wound care/PEP/TIG/spasm & airway precautions per STG.");
+      }
+      if (spo2 !== null && spo2 < 90) alerts.push(`HYPOXIA ALERT (SpO2 ${spo2}%): Administer supplemental oxygen immediately.`);
+      if (bp && (bp.sbp >= 180 || bp.dbp >= 120)) alerts.push(`SEVERE HYPERTENSION ALERT (BP ${vitals.bp} mmHg): Screen urgently for target-organ damage.`);
+      if (temp !== null && temp >= 38.5) alerts.push(`HIGH FEVER ALERT (Temp ${temp}°C): Check for infection/malaria/sepsis/dehydration.`);
+      if (pr !== null && pr > 110) alerts.push(`TACHYCARDIA ALERT (PR ${pr} bpm): Evaluate for dehydration, fever, anemia, or shock.`);
+      if (rr !== null && rr > 24) alerts.push(`TACHYPNEA ALERT (RR ${rr}/min): Evaluate for hypoxia, acidosis, or respiratory distress.`);
+      return alerts;
+    }
+
+    function switchView(viewId, btn) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(viewId).classList.add("active");
+      if (btn) btn.classList.add("active");
+      renderUsageUI();
+    }
+
+    function showStep(id) {
+      document.querySelectorAll(".step").forEach(el => el.classList.remove("active"));
+      const target = document.getElementById(id);
+      if (target) target.classList.add("active");
+      window.scrollTo(0, 0);
+    }
+
+    function resolveDiagnosticDriver(wardKey, ccText, cleanDur, symArr, invObj, customNotesObj, demo, vitals) {
+      const symText = symArr.join(" ").toLowerCase();
+      const customVals = Object.values(customNotesObj || {}).filter(v => v && v.trim()).join(" ");
+      const invVals = flattenInvText(invObj);
+      const ccLower = (ccText || "").toLowerCase();
+      const fullText = `${ccLower} ${cleanDur} ${symText} ${invVals} ${customVals}`.toLowerCase();
+
+      const ch17 = resolveChapter17StiDriver(fullText, wardKey);
+      if (ch17) return { chapter: 17, driver: ch17 };
+
+      const ch18 = resolveChapter18SkinDriver(fullText, wardKey);
+      if (ch18) return { chapter: 18, driver: ch18 };
+
+      const ch16 = resolveChapter16PediatricDriver(fullText, wardKey, demo);
+      if (ch16) return { chapter: 16, driver: ch16 };
+
+      const ch8 = resolveInfectious270To500Driver(fullText);
+      if (ch8) return { chapter: 8, driver: ch8 };
+
+      if (isPsychiatryCase(fullText, wardKey)) return { chapter: "psych", driver: "psychiatry" };
+      return { chapter: "general", driver: "general" };
+    }
+
+    function buildClinicalPlan(wardKey, ccText, durationText, symArr, invObj, customNotesObj, demo, vitals, isDirectMode = false) {
+      const cleanDur = formatDurationClean(durationText);
+      const customVals = Object.values(customNotesObj || {}).filter(v => v && v.trim()).join(" ");
+      const invVals = flattenInvText(invObj);
+      const wt = demo?.weight ? `${demo.weight} kg` : "patient weight (kg)";
+      const chosenDetails = [invVals, customVals].filter(Boolean).join(" • ");
+      const symLead = isDirectMode
+        ? `User-Entered Diagnosis "${ccText}" (2-Page Direct Flow)`
+        : (symArr.length ? `Driven by Signs/Symptoms [${symArr.join("; ")}]` : `Chief Complaint "${ccText}"`);
+
+      const resolved = resolveDiagnosticDriver(wardKey, ccText, cleanDur, symArr, invObj, customNotesObj, demo, vitals);
+
+      if (resolved.chapter === 17) {
+        const p17 = buildChapter17StiPlan(resolved.driver, ccText, cleanDur, symArr, chosenDetails, wt, isDirectMode);
+        if (p17) return p17;
+      }
+      if (resolved.chapter === 18) {
+        const p18 = buildChapter18SkinPlan(resolved.driver, ccText, cleanDur, symArr, chosenDetails, wt, isDirectMode);
+        if (p18) return p18;
+      }
+      if (resolved.chapter === 16) {
+        const p16 = buildChapter16PediatricPlan(resolved.driver, ccText, cleanDur, symArr, chosenDetails, wt, isDirectMode);
+        if (p16) return p16;
+      }
+      if (resolved.chapter === 8) {
+        const p8 = buildInfectious270To500Plan(resolved.driver, ccText, cleanDur, symArr, chosenDetails, wt);
+        if (p8) return p8;
+      }
+
+      if (resolved.driver === "psychiatry") {
+        return {
+          diagnosis: `Specific Diagnosis (Psychiatry): ${symArr.join(", ") || ccText} — ${symLead} (${chosenDetails || cleanDur || "Psychiatric Evaluation"}) (${cleanDur || "Duration not specified"})`,
+          clues: "Rule out medical/delirium/substance causes, assess suicide/self-harm/aggression risk, and classify psychiatric presentation.",
+          rationale: "Ensure safety first, initiate targeted low-dose psychotropic therapy with side-effect monitoring, and engage family/community support.",
+          firstLine: [`Haloperidol (start low, e.g., 2–5 mg PO/IM in adults, titrated carefully) or Risperidone (start 1–2 mg PO once/twice daily in adults, titrated to 2–6 mg/day) or Fluoxetine (20 mg PO once daily) as indicated • Route: PO/IM • Duration: acute stabilization & ongoing maintenance.`],
+          secondLine: [`Switch/adjust agent or add mood stabilizer/specialist psychiatric care if inadequate response or side effects occur • Route: PO • Duration: ongoing.`],
+          surgical: "Perform urgent medical/neurologic workup if acute delirium or organic cause mimics psychiatric illness.",
+          nutrition: "Ensure regular meals and hydration; give Thiamine when alcohol misuse or poor intake is present.",
+          nonPharm: "Assess safety/suicide risk continuously, monitor EPS/sedation/BP, and support family engagement and follow-up."
+        };
+      }
+
+      return {
+        diagnosis: `Specific Diagnosis: ${ccText} — ${symLead} (${chosenDetails || "Clinical Evaluation"}) (${cleanDur || "Duration not specified"})`,
+        clues: "Chief complaint, duration, vital signs, selected signs/symptoms, and entered investigation findings.",
+        rationale: "Stabilize vital signs/hydration/oxygenation first, confirm diagnosis with targeted investigations, and treat the underlying cause directly.",
+        firstLine: [`Stabilize hydration, oxygenation, and pain/fever as indicated, and start targeted first-line therapy for ${ccText} (${symArr.join(", ") || "presenting features"}) • Route: PO/IV as clinically indicated for ${wt} • Duration: per confirmed diagnosis.`],
+        secondLine: [`Escalate therapy or refer to specialist/inpatient care if symptoms worsen or red flags appear • Route: PO/IV • Duration: per clinical response.`],
+        surgical: "Evaluate for urgent surgical, obstetric, or specialist intervention if acute surgical/obstetric signs arise.",
+        nutrition: "Maintain oral fluids and balanced nutrition as tolerated, or IV fluids if unable to tolerate oral intake.",
+        nonPharm: "Monitor vital signs and symptom progression closely; seek immediate medical care if danger signs develop."
+      };
+    }
+
+    function captureOptionalDemographicsAndVitals() {
+      state.demographics = {
+        age: (document.getElementById("age")?.value || "").trim() || null,
+        weight: (document.getElementById("weight")?.value || "").trim() || null,
+        sex: document.getElementById("sex")?.value || null,
+        ward: document.getElementById("ward")?.value || null
+      };
+      state.vitals = {
+        bp: (document.getElementById("bp")?.value || "").trim(),
+        pr: (document.getElementById("pr")?.value || "").trim(),
+        rr: (document.getElementById("rr")?.value || "").trim(),
+        temp: (document.getElementById("temp")?.value || "").trim(),
+        spo2: (document.getElementById("spo2")?.value || "").trim()
+      };
+    }
+
+    function goDirectPage2() {
+      try {
+        const dxEl = document.getElementById("directDiagnosis");
+        const dxText = dxEl ? dxEl.value.trim() : "";
+        if (!dxText) {
+          alert("እባክዎ በራስዎ Diagnosis ያስገቡ (ወይም ከላይ Chief Complaint ሞልተው ይቀጥሉ)።");
+          return;
+        }
+        captureOptionalDemographicsAndVitals();
+        state.isDirectTwoPage = true;
+        state.directDiagnosis = dxText;
+        state.cc = dxText;
+        state.ccDuration = formatDurationClean((document.getElementById("directDuration")?.value || "").trim());
+        state.symptoms.clear();
+        state.invResults = {};
+        state.invCustomNotes = {};
+        state.extraInvIds.clear();
+        goStep4();
+      } catch (err) {
+        alert("Direct Diagnosis ስህተት: " + (err?.message || err));
+      }
+    }
+
+    function goStep2() {
+      try {
+        const ccEl = document.getElementById("cc");
+        const cc = ccEl ? ccEl.value.trim() : "";
+        if (!cc) {
+          alert("እባክዎ Chief Complaint ያስገቡ (ወይም ከታች Direct Diagnosis ሞልተው በ 2 page ይጨርሱ)።");
+          return;
+        }
+        state.isDirectTwoPage = false;
+        state.directDiagnosis = "";
+        state.cc = cc;
+        state.ccDuration = formatDurationClean((document.getElementById("ccDuration")?.value || "").trim());
+        captureOptionalDemographicsAndVitals();
+
+        const wardKey = state.demographics?.ward || "medical";
+        const durSuffix = state.ccDuration ? ` (${state.ccDuration})` : "";
+        const banner = document.getElementById("ccContextBanner");
+        if (banner) {
+          banner.textContent = `Chief Complaint${durSuffix}: "${state.cc}" — የምትመርጧቸው Signs & Symptoms ቀጥታ ወደ Diagnosis ይመራሉ፦`;
+        }
+
+        const dynamicSyms = generateCharacterizingSymptoms(state.cc, wardKey, state.vitals);
+        const wrap = document.getElementById("symptomChips");
+        if (wrap) {
+          wrap.innerHTML = "";
+          dynamicSyms.forEach(sym => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "chip" + (state.symptoms.has(sym) ? " active" : "");
+            b.textContent = sym;
+            b.onclick = () => {
+              if (state.symptoms.has(sym)) state.symptoms.delete(sym);
+              else state.symptoms.add(sym);
+              b.classList.toggle("active");
+            };
+            wrap.appendChild(b);
+          });
+        }
+        showStep("step2");
+      } catch (err) {
+        alert("Step 2 ስህተት: " + (err?.message || err));
+      }
+    }
+
+    function renderStep3Investigations() {
+      const wardKey = state.demographics?.ward || "medical";
+      const symArr = [...state.symptoms];
+      const relevantInvestigations = generateRelevantInvestigations(state.cc, wardKey, symArr);
+
+      const invBanner = document.getElementById("invContextBanner");
+      if (invBanner) {
+        invBanner.textContent = `Chief Complaint: "${state.cc}" • Selected Signs/Symptoms: ${symArr.join(", ") || "None"}`;
+      }
+
+      const box = document.getElementById("investigationList");
+      if (box) {
+        box.innerHTML = "";
+        relevantInvestigations.forEach(inv => {
+          state.invResults[inv.id] = getSelectedInvArray(inv.id);
+          if (!state.invCustomNotes[inv.id]) state.invCustomNotes[inv.id] = "";
+
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `<h3>${inv.name}</h3>`;
+
+          const chips = document.createElement("div");
+          chips.className = "chips";
+
+          const syncChipStates = () => {
+            const current = getSelectedInvArray(inv.id);
+            chips.querySelectorAll(".chip").forEach(btn => {
+              const label = btn.dataset.opt;
+              btn.classList.toggle("active", current.includes(label));
+            });
+          };
+
+          inv.options.forEach(opt => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.dataset.opt = opt;
+            const currentArr = getSelectedInvArray(inv.id);
+            b.className = "chip" + (currentArr.includes(opt) ? " active" : "");
+            b.textContent = opt;
+            b.onclick = () => {
+              let arr = [...getSelectedInvArray(inv.id)];
+              if (opt === "None") {
+                arr = ["None"];
+              } else {
+                arr = arr.filter(x => x !== "None");
+                if (arr.includes(opt)) {
+                  arr = arr.filter(x => x !== opt);
+                } else {
+                  arr.push(opt);
+                }
+                if (!arr.length) arr = ["None"];
+              }
+              state.invResults[inv.id] = arr;
+              syncChipStates();
+            };
+            chips.appendChild(b);
+          });
+
+          const noteLabel = document.createElement("label");
+          noteLabel.setAttribute("for", `invCustom_${inv.id}`);
+          noteLabel.textContent = "የራስዎን ውጤት / ቁጥር ማስገቢያ (Blank Space)";
+
+          const noteInput = document.createElement("input");
+          noteInput.id = `invCustom_${inv.id}`;
+          noteInput.type = "text";
+          noteInput.placeholder = inv.placeholder || "Enter result / numeric value...";
+          noteInput.value = state.invCustomNotes[inv.id] || "";
+          noteInput.oninput = () => {
+            state.invCustomNotes[inv.id] = noteInput.value;
+          };
+
+          card.appendChild(chips);
+          card.appendChild(noteLabel);
+          card.appendChild(noteInput);
+          box.appendChild(card);
+        });
+      }
+
+      const shownIds = new Set(relevantInvestigations.map(i => i.id));
+      const selectEl = document.getElementById("extraInvSelect");
+      if (selectEl) {
+        selectEl.innerHTML = `<option value="">-- Select additional single investigation --</option>`;
+        ALL_SINGLE_INVESTIGATIONS.filter(i => !shownIds.has(i.id)).forEach(i => {
+          const op = document.createElement("option");
+          op.value = i.id;
+          op.textContent = i.name;
+          selectEl.appendChild(op);
+        });
+      }
+    }
+
+    function addExtraInvestigation() {
+      const selectEl = document.getElementById("extraInvSelect");
+      const chosenId = selectEl ? selectEl.value : "";
+      if (!chosenId) return;
+      state.extraInvIds.add(chosenId);
+      renderStep3Investigations();
+    }
+
+    function goStep3() {
+      renderStep3Investigations();
+      showStep("step3");
+    }
+
+    function goStep4() {
+      if (!state.caseCountedThisRun) {
+        casesCompleted += 1;
+        state.caseCountedThisRun = true;
+        try {
+          localStorage.setItem(USAGE_KEY, String(casesCompleted));
+        } catch (e) {}
+        renderUsageUI();
+      }
+
+      const badgeEl = document.getElementById("step4Badge");
+      if (badgeEl) {
+        if (state.isDirectTwoPage) {
+          badgeEl.textContent = "Page 2 of 2 (Direct Diagnosis) • Treatment & Care Plan";
+          badgeEl.className = "badge badge-direct";
+        } else {
+          badgeEl.textContent = "Step 4 of 4 • STG 4th Ed. Teaching & Clinical Summary";
+          badgeEl.className = "badge";
+        }
+      }
+
+      const cleanDur = formatDurationClean(state.ccDuration);
+      const wardKey = state.demographics?.ward || "medical";
+      const symArr = [...state.symptoms];
+      const symList = symArr.join(", ") || (state.isDirectTwoPage ? "Direct Diagnosis entered on Page 1" : "None selected");
+      const investigations = generateRelevantInvestigations(state.cc, wardKey, symArr);
+      const activeInvList = investigations.map(inv => {
+        const selArr = getSelectedInvArray(inv.id).filter(x => x && x !== "None");
+        const custom = (state.invCustomNotes[inv.id] || "").trim();
+        if (!selArr.length && !custom) return null;
+        const selText = selArr.join(", ");
+        if (selText && custom) return `${inv.name}: ${selText} (${custom})`;
+        if (selText) return `${inv.name}: ${selText}`;
+        return `${inv.name}: ${custom}`;
+      }).filter(Boolean);
+      const invSummary = activeInvList.join(" | ") || "None";
+
+      const plan = buildClinicalPlan(wardKey, state.cc, cleanDur, symArr, state.invResults, state.invCustomNotes, state.demographics, state.vitals, state.isDirectTwoPage);
+      const combinedText = `${state.cc} ${cleanDur} ${symArr.join(" ")} ${flattenInvText(state.invResults)} ${Object.values(state.invCustomNotes).join(" ")}`.toLowerCase();
+      const alerts = buildSafetyAlerts(state.vitals, state.demographics, combinedText);
+      const alertHtml = alerts.length
+        ? `<div class="alert-box"><strong>Clinical Safety & Danger Signs Alerts:</strong><ul>${alerts.map(a => `<li>${a}</li>`).join("")}</ul></div>`
+        : "";
+      const teachHtml = `<div class="teach-box"><strong>Teaching — Key Clinical Clues:</strong> ${plan.clues}<br/><strong>Evidence & Action Rationale:</strong> ${plan.rationale}</div>`;
+      const customNote = customWardUpdates[wardKey]
+        ? `<p><strong>Saved Owner Note (${customWardUpdates[wardKey].title}):</strong> ${customWardUpdates[wardKey].note}</p>`
+        : "";
+      const bpText = state.vitals?.bp ? ` • <strong>BP:</strong> ${state.vitals.bp}` : "";
+      const durText = cleanDur ? ` (${cleanDur})` : "";
+      const copyMsgEl = document.getElementById("copyStatusMsg");
+      if (copyMsgEl) copyMsgEl.textContent = "";
+
+      const summaryEl = document.getElementById("finalSummary");
+      if (summaryEl) {
+        const sourceLine = state.isDirectTwoPage
+          ? `<p><strong>Input Mode:</strong> 2-Page Direct Diagnosis • <strong>Entered Diagnosis:</strong> ${state.directDiagnosis}${durText}</p>`
+          : `<p><strong>Chief Complaint:</strong> ${state.cc}${durText}</p>`;
+
+        summaryEl.innerHTML = `
+          ${alertHtml}
+          <h3>Diagnosis</h3>
+          <p><strong>${plan.diagnosis}</strong></p>
+          ${sourceLine}
+          <p><strong>Ward:</strong> ${wardKey}${bpText} • <strong>Selected Signs/Symptoms:</strong> ${symList}</p>
+          <p><strong>Selected Investigations & Results:</strong> ${invSummary}</p>
+          ${teachHtml}
+          ${customNote}
+
+          <h3>First-Line Pharmacological Treatment (Drug • Dose • Route • Duration)</h3>
+          <ul>${plan.firstLine.map(x => `<li>${x}</li>`).join("")}</ul>
+
+          <h3>Second-Line Pharmacological Treatment (Drug • Dose • Route • Duration)</h3>
+          <ul>${plan.secondLine.map(x => `<li>${x}</li>`).join("")}</ul>
+
+          <h3>Surgical / Palliative / Obstetric Intervention</h3>
+          <ul><li>${plan.surgical}</li></ul>
+
+          <h3>Nutritional Recommendations</h3>
+          <ul><li>${plan.nutrition}</li></ul>
+
+          <h3>Non-Pharmacological / Psychosocial / Spiritual Care</h3>
+          <ul><li>${plan.nonPharm}</li></ul>
+
+          <div class="final-dx-box">
+            <strong>Final Diagnosis (Summary End):</strong> ${plan.diagnosis}
+          </div>
+
+          <p class="note-warn">Clinical decision support & teaching tool; always verify patient weight, age, pregnancy status, allergies, local protocols, and clinical judgment.</p>
+        `;
+      }
+      showStep("step4");
+    }
+
+    function copySummaryText() {
+      const el = document.getElementById("finalSummary");
+      const statusEl = document.getElementById("copyStatusMsg");
+      if (!el) return;
+      const text = el.innerText.trim();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          if (statusEl) statusEl.textContent = "Clinical summary copied to clipboard.";
+        }).catch(() => {
+          fallbackCopy(text, statusEl);
+        });
+      } else {
+        fallbackCopy(text, statusEl);
+      }
+    }
+
+    function fallbackCopy(text, statusEl) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (statusEl) statusEl.textContent = "Clinical summary copied.";
+      } catch (e) {
+        if (statusEl) statusEl.textContent = "Unable to auto-copy on this browser; you can select and copy text manually.";
+      }
+    }
+
+    function resetApp() {
+      state.symptoms.clear();
+      state.invResults = {};
+      state.invCustomNotes = {};
+      state.extraInvIds.clear();
+      state.ccDuration = "";
+      state.directDiagnosis = "";
+      state.isDirectTwoPage = false;
+      state.caseCountedThisRun = false;
+      if (document.getElementById("cc")) document.getElementById("cc").value = "";
+      if (document.getElementById("ccDuration")) document.getElementById("ccDuration").value = "";
+      if (document.getElementById("directDiagnosis")) document.getElementById("directDiagnosis").value = "";
+      if (document.getElementById("directDuration")) document.getElementById("directDuration").value = "";
+      const copyMsgEl = document.getElementById("copyStatusMsg");
+      if (copyMsgEl) copyMsgEl.textContent = "";
+      showStep("step1");
+    }
+
+    function selectPlan(planName) {
+      document.getElementById("planStatus").textContent =
+        `Selected: ${planName}. Connect backend /api/subscriptions/checkout and /api/usage/consume with Chapa/Telebirr to process live payments and usage metering.`;
+    }
+
+    function unlockOwnerPanel() {
+      const entered = (document.getElementById("ownerPinInput")?.value || "").trim();
+      const msgEl = document.getElementById("ownerLockMsg");
+      if (entered === ownerPin) {
+        document.getElementById("ownerLockSection").style.display = "none";
+        document.getElementById("ownerEditorSection").style.display = "block";
+        if (msgEl) msgEl.textContent = "";
+      } else if (msgEl) {
+        msgEl.textContent = "Invalid Owner PIN.";
+      }
+    }
+
+    function lockOwnerPanel() {
+      document.getElementById("ownerEditorSection").style.display = "none";
+      document.getElementById("ownerLockSection").style.display = "block";
+      if (document.getElementById("ownerPinInput")) document.getElementById("ownerPinInput").value = "";
+    }
+
+    function changeOwnerPin() {
+      const nextPin = (document.getElementById("newOwnerPin")?.value || "").trim();
+      if (nextPin.length < 4) {
+        document.getElementById("adminMsg").textContent = "Enter at least 4 characters for the new Owner PIN.";
+        return;
+      }
+      ownerPin = nextPin;
+      try {
+        localStorage.setItem(PIN_KEY, ownerPin);
+      } catch (e) {}
+      document.getElementById("newOwnerPin").value = "";
+      document.getElementById("adminMsg").textContent = "Owner PIN updated.";
+    }
+
+    function saveAdminStg() {
+      const ward = document.getElementById("admWard").value;
+      const title = document.getElementById("admTitle").value.trim();
+      const note = document.getElementById("admNote").value.trim();
+      if (!title || !note) {
+        document.getElementById("adminMsg").textContent = "Please enter both Section/Condition Title and Note.";
+        return;
+      }
+      customWardUpdates[ward] = { title, note, updatedAt: new Date().toISOString() };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(customWardUpdates));
+      } catch (e) {}
+      document.getElementById("adminMsg").textContent = `Saved STG 4th Ed. update for ${ward} (${title}).`;
+
+      const snippetObj = {
+        standard: "Ethiopian STG 4th Edition",
+        ward,
+        title,
+        note,
+        updatedAt: customWardUpdates[ward].updatedAt
+      };
+      document.getElementById("updateExportSnippet").textContent = JSON.stringify(snippetObj, null, 2);
+    }
+
+    renderUsageUI();
+  </script>
+</body>
+</html>
